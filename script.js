@@ -12,7 +12,7 @@
  * script.js yüklenince kuyruktaki her köke CSS'i ekler; sonradan push edilen
  * kökler (SPA geçişi vb.) anında işlenir. Kuyruk boşsa sayfanın kendisi kullanılır.
  *
- * Cache kırma: script.js?v=14 → aynı ?v=14 style.css ve header.css'e de eklenir.
+ * Cache kırma: script.js?v=16 → aynı ?v=16 style.css ve header.css'e de eklenir.
  * Script'in adresi bulunamazsa FALLBACK_BASE_URL + CSS_VERSION kullanılır.
  */
 (() => {
@@ -25,7 +25,7 @@
   const HEADER_LINK_ID = 'sp-header-style';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
   const FALLBACK_BASE_URL = 'https://timurfather.github.io/';
-  const CSS_VERSION = '14';
+  const CSS_VERSION = '16';
 
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
