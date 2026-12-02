@@ -26,7 +26,7 @@
   const ROOT_SELECTOR = '.sp-ana';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
   const FALLBACK_CSS_URL = 'https://timurfather.github.io/style.css';
-  const CSS_VERSION = '2';
+  const CSS_VERSION = '3';
 
   /** Bu script'in <script> elemanını bulur. */
   const findSelf = () =>
