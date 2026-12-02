@@ -716,14 +716,18 @@
   border-radius: 50%;
 }
 
-/* Yuvarlak ok butonu */
+/* Yuvarlak ok butonu
+   HTML'de içinde "›" var: CMS editörü boş <span>'leri siliyor. Karakter
+   gizlenir (font-size: 0), ok ::before ile çizilir. */
 .sp-kat-ok {
+  font-size: 0;
   position: absolute;
   right: 16px;
   bottom: 16px;
   z-index: 2;
-  display: grid;
-  place-items: center;
+  display: flex; /* grid değil: gizli "›" ayrı hücre olup oku kaydırırdı */
+  align-items: center;
+  justify-content: center;
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -848,11 +852,6 @@
   font: 800 17px/1.15 var(--fg);
 }
 
-.sp-kat-btn-metin small {
-  color: var(--s);
-  font: 500 13px/1.3 var(--fg);
-}
-
 /* --- Tablet: 2 x 2 ------------------------------------------------------ */
 
 @media (max-width: 1100px) and (min-width: 761px) {
@@ -972,9 +971,6 @@
     font-size: 15px;
   }
 
-  .sp-kat-btn-metin small {
-    display: none;
-  }
 }
 
 /* --------------------------------------------------------------------------
