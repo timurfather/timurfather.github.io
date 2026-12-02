@@ -579,26 +579,49 @@
 
   const demoKullanici = () => `@${sec(DEMO_AD)}${sec(DEMO_EK)}#${100000 + Math.floor(Math.random() * 900000)}`;
 
-  /** Bahis tutarı: çoğu küçük ve "yamuk", arada orta, nadiren yüksek */
-  const demoBahis = () =>
-    agirlikli([
-      [() => sec([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]), 30],
-      [() => sec([1, 1.2, 1.5, 2, 2.4, 2.5, 3, 4]), 32],
-      [() => sec([5, 6, 7.5, 8, 10, 12, 15]), 22],
-      [() => sec([20, 25, 30, 40, 50, 60, 75]), 11],
-      [() => sec([100, 120, 150, 200, 250, 500]), 5],
-    ])();
+  /** Büyük bahisler (200–1000): ara sıra gelir, art arda iki tane gelmez. */
+  const BUYUK_BAHIS = [200, 200, 250, 300, 500, 500, 750, 1000];
+  const BUYUK_ARA = 6; // iki büyük bahis arasında en az bu kadar satır
+  let buyuktenBeri = BUYUK_ARA;
 
-  /** Çarpan: çoğu kayıp, sık kısmi kazanç (<1), ara sıra x1–x5, nadiren büyük vuruş */
-  const demoCarpan = () =>
-    +agirlikli([
-      [() => 0, 52],
-      [() => aralik(0.2, 0.95), 14],
-      [() => aralik(1.05, 2.5), 20],
-      [() => aralik(2.5, 8), 9],
-      [() => aralik(8, 40), 4],
-      [() => aralik(40, 500), 1],
-    ])().toFixed(2);
+  /** Bahis tutarı: çoğu küçük ve "yamuk", arada orta, ~%7 büyük */
+  const demoBahis = () => {
+    const buyukOlabilir = buyuktenBeri >= BUYUK_ARA;
+    const bet = agirlikli([
+      [() => sec([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]), 24],
+      [() => sec([1, 1.2, 1.5, 2, 2.4, 2.5, 3, 4]), 30],
+      [() => sec([5, 6, 7.5, 8, 10, 12, 15]), 22],
+      [() => sec([20, 25, 30, 40, 50, 60, 75]), 12],
+      [() => sec([100, 120, 150]), 5],
+      [() => (buyukOlabilir ? sec(BUYUK_BAHIS) : sec([20, 25, 50])), 7],
+    ])();
+    buyuktenBeri = bet >= 200 ? 0 : buyuktenBeri + 1;
+    return bet;
+  };
+
+  /**
+   * Çarpan: ~2/3 kazanç. Büyük bahislerde çarpan ılımlı tutulur (en fazla ~x15),
+   * böylece kazanç tutarları dengeli kalır.
+   */
+  const demoCarpan = (bet) =>
+    +agirlikli(
+      bet >= 200
+        ? [
+            [() => 0, 30],
+            [() => aralik(0.3, 0.95), 14],
+            [() => aralik(1.05, 2.5), 38],
+            [() => aralik(2.5, 6), 15],
+            [() => aralik(6, 15), 3],
+          ]
+        : [
+            [() => 0, 34],
+            [() => aralik(0.2, 0.95), 14],
+            [() => aralik(1.05, 2.5), 29],
+            [() => aralik(2.5, 8), 14],
+            [() => aralik(8, 40), 7],
+            [() => aralik(40, 500), 2],
+          ],
+    )().toFixed(2);
   const KAT_RE = /^x[\d.,]+$/i;
 
   /** Oyunlar: sitedeki oyun kartlarından (ad, sayfa, görsel); yoksa sabit ad listesi. */
@@ -631,7 +654,7 @@
     if (oyuncu) oyuncu.textContent = demoKullanici();
 
     const bet = demoBahis();
-    const kat = demoCarpan();
+    const kat = demoCarpan(bet);
     const katP = ps.find((p) => KAT_RE.test(p.textContent.trim()));
     if (katP) katP.textContent = `x${kat}`;
     const tutarlar = k.querySelectorAll('span > span.ui-typography');
