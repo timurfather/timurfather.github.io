@@ -12,7 +12,7 @@
  * script.js yüklenince kuyruktaki her köke CSS'i ekler; sonradan push edilen
  * kökler (SPA geçişi vb.) anında işlenir. Kuyruk boşsa sayfanın kendisi kullanılır.
  *
- * Cache kırma: script.js?v=11 → aynı ?v=11 style.css ve header.css'e de eklenir.
+ * Cache kırma: script.js?v=13 → aynı ?v=13 style.css ve header.css'e de eklenir.
  * Script'in adresi bulunamazsa FALLBACK_BASE_URL + CSS_VERSION kullanılır.
  */
 (() => {
@@ -25,7 +25,7 @@
   const HEADER_LINK_ID = 'sp-header-style';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
   const FALLBACK_BASE_URL = 'https://timurfather.github.io/';
-  const CSS_VERSION = '11';
+  const CSS_VERSION = '13';
 
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
@@ -85,6 +85,46 @@
     }
   };
 
+  /**
+   * Sekmeleri React'a rağmen çalıştırır.
+   * Platform CMS HTML'ini React ile çiziyor; `checked` niteliği olan radio'lar
+   * React'ın kontrolünde. Radio'ya tıklanınca React (restoreStateOfTarget)
+   * seçimi hemen Ra'ya geri alıyor. Bu yüzden etikete tıklamanın varsayılan
+   * davranışını durdurup radio'yu doğrudan işaretliyoruz: React'ın dinlediği
+   * input olayı hiç oluşmadığı için seçim geri alınmaz, CSS (:checked) çalışır.
+   */
+  const enableTabs = (root) => {
+    const select = (radio) => {
+      radio.checked = true;
+      radio.focus({ preventScroll: true });
+    };
+
+    root.addEventListener('click', (e) => {
+      const label = e.target.closest?.('.sp-ana-sekmeler label[for]');
+      if (!label) return;
+      const radio = label.closest('.sp-ana')?.querySelector(`#${CSS.escape(label.htmlFor)}`);
+      if (!radio) return;
+      e.preventDefault();
+      radio.checked = true;
+    }, true);
+
+    // Klavye: gizli radio'larda ok tuşları / boşluk (yerel davranış da React'a takılır)
+    root.addEventListener('keydown', (e) => {
+      const radio = e.target;
+      if (!(radio instanceof HTMLInputElement) || radio.type !== 'radio' || !radio.closest('.sp-ana')) return;
+      const group = [...radio.closest('.sp-ana').querySelectorAll(`input[type="radio"][name="${CSS.escape(radio.name)}"]`)];
+      const i = group.indexOf(radio);
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) {
+        e.preventDefault();
+        select(group[(i + step + group.length) % group.length]);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        select(radio);
+      }
+    }, true);
+  };
+
   const mounted = new WeakSet();
 
   /** Bir kökü hazırlar ve içerik yeniden çizilirse tekrar uygular. */
@@ -100,6 +140,11 @@
         ensureDefaultTab(root);
       };
       apply();
+      try {
+        enableTabs(root);
+      } catch {
+        // Boş blok kökü (Proxy) olay dinleyiciyi kabul etmeyebilir — sekme de yok
+      }
       if (root instanceof Node) {
         new MutationObserver(apply).observe(root, { childList: true, subtree: true });
       }
