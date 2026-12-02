@@ -1597,10 +1597,318 @@
   }
 }
 
+/* ==========================================================================
+   Bahisler tablosu (platformun canlı tablosu — script.js data-* kancaları ekler)
+   Tablo React'ın; sadece görünümü değişir. Masaüstünde satırlar <tr>,
+   mobilde <div>, ikisinde de [data-flip-id]. Dil: hero ile aynı sert çizgi —
+   italik kalın başlıklar, keskin köşeler, opak satırlar, dolu altın vurgular.
+   ========================================================================== */
+
+[data-sp-bahis="kutu"] {
+  --y: #ffd43b;
+  --cta: linear-gradient(180deg, #ffe474 0%, #fbc51d 100%);
+  --fb: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --fg: "Plus Jakarta Sans", Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --satir: #0e1b5e;
+  --satir2: #13246e;
+  --yesil: #12ef63;
+
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 22px 22px 18px !important;
+  border-radius: 10px !important;
+  background:
+    radial-gradient(520px 200px at 100% 0%, rgb(255 212 59 / 0.1), transparent 70%),
+    #08133c !important;
+  box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0.28), 0 18px 40px -22px rgb(0 0 0 / 0.85) !important;
+}
+
+/* Üstte altın çizgi */
+[data-sp-bahis="kutu"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f0a915, #ffe474 50%, #f0a915);
+  box-shadow: 0 0 18px rgb(255 212 59 / 0.6);
+}
+
+/* Sekme satırı: üstünde başlık + "● CANLI" */
+[data-sp-bahis="ust"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+  margin: 0 0 14px !important;
+}
+
+[data-sp-bahis="ust"]::before {
+  content: attr(data-baslik);
+  font: italic 900 34px/0.9 var(--fb);
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #fff6c9 0%, #ffd43b 55%, #f0a915 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.6));
+}
+
+
+[data-sp-bahis="ust"] > .ui-tabs {
+  align-self: stretch;
+  border-radius: 8px !important;
+  background: #050d2e !important;
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.2) !important;
+}
+
+[data-sp-bahis="ust"] .ui-tab-button {
+  border-radius: 6px !important;
+}
+
+[data-sp-bahis="ust"] .ui-animated-tabs__thumb {
+  border-radius: 6px !important;
+  background: var(--cta) !important;
+  box-shadow: 0 0 20px rgb(255 212 59 / 0.45), inset 0 -3px 0 rgb(0 0 0 / 0.15) !important;
+}
+
+[data-sp-bahis="ust"] .ui-tab-button .ui-typography {
+  font: italic 800 17px/1 var(--fb) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #a9b9e8 !important;
+  transition: color 0.25s var(--ease);
+}
+
+[data-sp-bahis="ust"] .ui-tab-button:hover .ui-typography {
+  color: #fff !important;
+}
+
+/* Aktif sekme (altın zemin üstünde koyu yazı) */
+[data-sp-bahis="ust"] .ui-tab-button .ui-typography_kind_secondary-21 {
+  color: #0b1a4f !important;
+}
+
+/* Demo modu (script.js DEMO_DATA + ?sp-demo): gerçek satırlar gizli, etiket görünür */
+[data-sp-demo-mod] [data-flip-id]:not([data-sp-demo]) {
+  display: none !important;
+}
+
+[data-sp-bahis="ust"][data-demo]::after {
+  content: attr(data-demo);
+  position: absolute;
+  top: 24px;
+  right: 22px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #ff7a1a;
+  color: #1a0b00;
+  font: italic 800 13px/1 var(--fb);
+  letter-spacing: 0.12em;
+}
+
+/* Platformun iç paneli: zemin/gölge kalksın, satırlar doğrudan kutuda dursun */
+[data-sp-bahis="govde"] {
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* --- Masaüstü: tablo ------------------------------------------------------ */
+[data-sp-bahis="kutu"] .ui-table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 5px !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, rgb(0 0 0 / 0.2) 100%);
+  mask-image: linear-gradient(180deg, #000 74%, rgb(0 0 0 / 0.2) 100%);
+}
+
+[data-sp-bahis="kutu"] .ui-table thead th {
+  padding: 0 16px 6px !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+[data-sp-bahis="kutu"] .ui-table thead .ui-typography {
+  color: rgb(255 212 59 / 0.75) !important;
+  font: italic 700 15px/1 var(--fb) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+/* Satır zemini hücrelerde değil satırda: ışıma satır boyunca kesintisiz yayılır */
+[data-sp-bahis="kutu"] .ui-table tbody tr {
+  background: var(--satir);
+  clip-path: inset(0 round 6px);
+  transition: background-color 0.3s var(--ease);
+}
+
+[data-sp-bahis="kutu"] .ui-table tbody td {
+  padding: 11px 16px !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+/* Kazanan satır: kazanç tarafından yayılan yumuşak yeşil ışıma */
+[data-sp-bahis="kutu"] .ui-table tbody tr[data-sp-kazan],
+[data-sp-bahis="kutu"] div[data-flip-id][data-sp-kazan] {
+  background:
+    radial-gradient(55% 190% at 100% 50%, rgb(18 239 99 / 0.2), transparent 70%),
+    radial-gradient(30% 160% at 0% 50%, rgb(18 239 99 / 0.07), transparent 70%),
+    var(--satir);
+}
+
+/* Hover: kart aydınlanır, soldan altın ışıma yayılır */
+[data-sp-bahis="kutu"] .ui-table tbody tr:hover,
+[data-sp-bahis="kutu"] div[data-flip-id]:hover {
+  background:
+    radial-gradient(60% 200% at 0% 50%, rgb(255 212 59 / 0.13), transparent 70%),
+    var(--satir2);
+}
+
+[data-sp-bahis="kutu"] .ui-table tbody tr[data-sp-kazan]:hover,
+[data-sp-bahis="kutu"] div[data-flip-id][data-sp-kazan]:hover {
+  background:
+    radial-gradient(55% 190% at 100% 50%, rgb(18 239 99 / 0.26), transparent 70%),
+    radial-gradient(45% 200% at 0% 50%, rgb(255 212 59 / 0.12), transparent 70%),
+    var(--satir2);
+}
+
+[data-sp-bahis="kutu"] .ui-table tbody td:first-child .ui-typography,
+[data-sp-bahis="kutu"] div[data-flip-id] p:first-child {
+  transition: color 0.25s var(--ease);
+}
+
+[data-sp-bahis="kutu"] .ui-table tbody tr:hover td:first-child .ui-typography,
+[data-sp-bahis="kutu"] div[data-flip-id]:hover p:first-child {
+  color: var(--y) !important;
+}
+
+/* Oyun adı */
+[data-sp-bahis="kutu"] .ui-table tbody td:first-child .ui-typography {
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+
+/* Tutarlar: italik, kalın */
+[data-sp-bahis="kutu"] span > span.ui-typography {
+  font: italic 700 18px/1 var(--fb) !important;
+  letter-spacing: 0.02em;
+  color: #fff !important;
+}
+
+/* --- Mobil: div satırlar -------------------------------------------------- */
+[data-sp-bahis="kutu"] :not(tbody):has(> [data-flip-id]) {
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, rgb(0 0 0 / 0.2) 100%);
+  mask-image: linear-gradient(180deg, #000 74%, rgb(0 0 0 / 0.2) 100%);
+}
+
+[data-sp-bahis="kutu"] div[data-flip-id] {
+  margin: 0 0 5px !important;
+  padding: 10px 12px !important;
+  border-radius: 6px !important;
+  background: var(--satir);
+  transition: background-color 0.3s var(--ease);
+}
+
+[data-sp-bahis="kutu"] div[data-flip-id] p:first-child {
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+
+/* --- Ortak: oyuncu adı maskesi, çarpan etiketi, kazanç --------------------- */
+[data-sp-bahis="kutu"] p[data-maske] {
+  font-size: 0 !important;
+}
+
+[data-sp-bahis="kutu"] p[data-maske]::after {
+  content: attr(data-maske);
+  color: #8ea0d6;
+  font: 600 14px/1.4 var(--fg);
+  letter-spacing: 0.04em;
+}
+
+[data-sp-bahis="kutu"] p[data-sp-kat] {
+  display: inline-block !important;
+  min-width: 46px;
+  padding: 4px 8px !important;
+  border-radius: 4px !important;
+  font: italic 800 15px/1 var(--fb) !important;
+  letter-spacing: 0.03em;
+  text-align: center !important;
+}
+
+[data-sp-bahis="kutu"] p[data-sp-kat="sifir"] {
+  background: #1a2a78 !important;
+  color: #8ea0d6 !important;
+}
+
+[data-sp-bahis="kutu"] p[data-sp-kat="kazan"] {
+  background: var(--cta) !important;
+  color: #0b1a4f !important;
+  box-shadow: 0 0 14px rgb(255 212 59 / 0.45) !important;
+}
+
+[data-sp-bahis="kutu"] span > span.ui-typography_kind_success-500 {
+  color: var(--yesil) !important;
+  text-shadow: 0 0 14px rgb(18 239 99 / 0.55);
+}
+
+@media (max-width: 760px) {
+  [data-sp-bahis="kutu"] {
+    width: auto !important;
+    margin: 0 16px !important;
+    padding: 18px 12px 12px !important;
+  }
+
+  [data-sp-bahis="ust"]::before {
+    font-size: 28px;
+  }
+
+  [data-sp-bahis="ust"] .ui-tab-button .ui-typography {
+    font-size: 15px !important;
+  }
+}
+
+/* --- Yeni gelen bahis: altın parıltıyla soldan kayarak girer --------------- */
+[data-sp-bahis="kutu"] tr[data-sp-yeni] > td,
+[data-sp-bahis="kutu"] div[data-sp-yeni] {
+  animation: sp-bahis-parla 1.4s var(--ease) both;
+}
+
+[data-sp-bahis="kutu"] tr[data-sp-yeni] > td > *,
+[data-sp-bahis="kutu"] div[data-sp-yeni] > * {
+  animation: sp-bahis-gir 0.5s var(--ease) both;
+}
+
+@keyframes sp-bahis-gir {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
+@keyframes sp-bahis-parla {
+  0%,
+  12% {
+    box-shadow: inset 0 0 0 100vmax rgb(255 212 59 / 0.32);
+  }
+  100% {
+    box-shadow: inset 0 0 0 100vmax rgb(255 212 59 / 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :is(.sp-ana, .sp-kat, .sp-ozel, .sp-sag) *,
   :is(.sp-ana, .sp-kat, .sp-ozel, .sp-sag) *::before,
-  :is(.sp-ana, .sp-kat, .sp-ozel, .sp-sag) *::after {
+  :is(.sp-ana, .sp-kat, .sp-ozel, .sp-sag) *::after,
+  [data-sp-bahis="kutu"] *,
+  [data-sp-bahis="kutu"] *::before,
+  [data-sp-bahis="kutu"] *::after {
     animation: none !important;
     transition: none !important;
   }
