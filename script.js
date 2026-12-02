@@ -1,90 +1,112 @@
 /*!
  * Spinra – Ana sayfa vitrin yükleyicisi
- * - style.css'i bu dosyanın yayınlandığı adresten (GitHub Pages) yükler
- * - React yeniden render ettiğinde de varsayılan sekmeyi (Ra) seçili tutar
+ * - style.css'i widget'ın bulunduğu köke (sayfa ya da CMS bloğunun shadow root'u) ekler
+ * - Varsayılan sekmeyi (Ra) seçili tutar, blok yeniden çizilirse tekrar uygular
  *
- * Kullanım (klasik script olarak, type="module" DEĞİL):
- *   <script src="https://timurfather.github.io/script.js?v=1" defer></script>
+ * CMS bloğunda `document` bloğun shadow root'udur; sayfanın <head>'indeki CSS
+ * shadow root'un içine işlemez. Bu yüzden yükleyici kökü kuyruğa koyar:
  *
- * İsteğe bağlı:
- *   data-css="https://.../baska.css"  → CSS adresini elle belirt
- *   script.js?v=3                     → aynı ?v=3 style.css'e de eklenir (cache kırma)
+ *   (window.__spAnaRoots = window.__spAnaRoots || []).push(document);
  *
- * Not: Bazı platformlar eklenen <script>'i kendi yöntemiyle çalıştırır;
- * o zaman document.currentScript null olur ve script kendi adresini bilemez.
- * Bu durumda FALLBACK_CSS_URL + CSS_VERSION kullanılır. CSS'i güncellediğinde
- * CSS_VERSION'ı artır.
+ * script.js yüklenince kuyruktaki her köke CSS'i ekler; sonradan push edilen
+ * kökler (SPA geçişi vb.) anında işlenir. Kuyruk boşsa sayfanın kendisi kullanılır.
+ *
+ * Cache kırma: script.js?v=4 → aynı ?v=4 style.css'e de eklenir.
+ * Script'in adresi bulunamazsa FALLBACK_CSS_URL + CSS_VERSION kullanılır.
  */
 (() => {
   'use strict';
 
-  // Script iki kez eklenirse (React StrictMode, route değişimi vb.) tekrar çalışma
   if (window.__spAnaLoaded) return;
   window.__spAnaLoaded = true;
 
   const CSS_LINK_ID = 'sp-ana-style';
-  const ROOT_SELECTOR = '.sp-ana';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
   const FALLBACK_CSS_URL = 'https://timurfather.github.io/style.css';
-  const CSS_VERSION = '3';
+  const CSS_VERSION = '4';
 
-  /** Bu script'in <script> elemanını bulur. */
-  const findSelf = () =>
+  /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
+  const self =
     document.currentScript ??
     [...document.scripts].find((s) => /\/script\.js(\?|#|$)/.test(s.src)) ??
     null;
 
-  /** CSS adresini, script'in kendi adresine göre çözer; bulamazsa sabit adrese düşer. */
-  const resolveCssUrl = (self) => {
+  const cssUrl = (() => {
     if (self?.dataset.css) return self.dataset.css;
-
     if (self?.src) {
       const url = new URL('style.css', self.src);
       url.search = new URL(self.src).search; // ?v=... cache kırıcıyı taşı
       return url.href;
     }
-
     return `${FALLBACK_CSS_URL}?v=${CSS_VERSION}`;
+  })();
+
+  const isRoot = (r) => r && typeof r.querySelector === 'function' && typeof r.appendChild === 'function';
+
+  /**
+   * CMS'in verdiği `document` gerçek bir Node olmayabilir: shadow root'u saran bir
+   * Proxy, `instanceof Node` testini geçse de MutationObserver gibi yerel API'ler
+   * onu reddeder. Gerçek kökü her zaman içerideki bir elemandan getRootNode() ile al.
+   */
+  const toRealRoot = (r) => {
+    try {
+      return r.querySelector('*')?.getRootNode() ?? r;
+    } catch {
+      return r;
+    }
   };
 
-  /** <link rel="stylesheet"> ekler (zaten varsa eklemez). */
-  const injectStylesheet = (href) => {
-    if (!href || document.getElementById(CSS_LINK_ID)) return;
+  /** Köke <link rel="stylesheet"> ekler (zaten varsa eklemez). */
+  const ensureStylesheet = (root) => {
+    if (root.querySelector(`#${CSS_LINK_ID}`)) return;
 
     const link = document.createElement('link');
     link.id = CSS_LINK_ID;
     link.rel = 'stylesheet';
-    link.href = href;
+    link.href = cssUrl;
     link.crossOrigin = 'anonymous';
-    link.addEventListener('error', () =>
-      console.warn('[spinra] style.css yüklenemedi:', href)
-    );
-    (document.head ?? document.documentElement).append(link);
+    link.addEventListener('error', () => console.warn('[spinra] style.css yüklenemedi:', cssUrl));
+
+    // Document → <head>; ShadowRoot → kökün kendisi
+    (root.head ?? root).append(link);
   };
 
   /** Hiç sekme seçili değilse varsayılanı işaretler. */
-  const ensureDefaultTab = () => {
-    for (const root of document.querySelectorAll(ROOT_SELECTOR)) {
-      if (root.querySelector('input[type="radio"]:checked')) continue;
-      const radio = root.querySelector(`#${DEFAULT_RADIO_ID}`);
+  const ensureDefaultTab = (root) => {
+    for (const ana of root.querySelectorAll('.sp-ana')) {
+      if (ana.querySelector('input[type="radio"]:checked')) continue;
+      const radio = ana.querySelector(`#${DEFAULT_RADIO_ID}`);
       if (radio) radio.checked = true;
     }
   };
 
-  /** React DOM'u sonradan bastığı/yeniden oluşturduğu için DOM'u izle. */
-  //   MutationObserver değişiklikleri zaten mikro-görev başına toplar.
-  const watchDom = () => {
-    new MutationObserver(ensureDefaultTab).observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-    ensureDefaultTab();
+  const mounted = new WeakSet();
+
+  /** Bir kökü hazırlar ve içerik yeniden çizilirse tekrar uygular. */
+  const mount = (given) => {
+    try {
+      if (!isRoot(given)) return;
+      const root = toRealRoot(given);
+      if (mounted.has(root)) return;
+      mounted.add(root);
+
+      const apply = () => {
+        ensureStylesheet(root);
+        ensureDefaultTab(root);
+      };
+      apply();
+      if (root instanceof Node) {
+        new MutationObserver(apply).observe(root, { childList: true, subtree: true });
+      }
+    } catch (err) {
+      console.warn('[spinra] başlatılamadı:', err);
+    }
   };
 
-  try {
-    injectStylesheet(resolveCssUrl(findSelf()));
-    watchDom();
-  } catch (err) {
-    console.warn('[spinra] başlatılamadı:', err);
-  }
+  // Kuyruğu işle, sonraki push'ları doğrudan mount'a yönlendir
+  const queued = Array.isArray(window.__spAnaRoots) ? window.__spAnaRoots : [];
+  window.__spAnaRoots = { push: (...roots) => roots.forEach(mount) };
+
+  if (queued.length) queued.forEach(mount);
+  else mount(document);
 })();
