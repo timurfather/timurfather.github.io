@@ -1,68 +1,79 @@
 /* ==========================================================================
    Spinra – Ana sayfa vitrin (sekmeli hero + kartlar)
+   Widget CMS bloğunun shadow root'unda çizilir; sitenin CSS'i buraya
+   ulaşmaz, bu yüzden !important gerekmez. (!important animasyonları da
+   ezeceği için kullanılmıyor.)
    ========================================================================== */
 
 .sp-ana {
-  --g: var(--sp-gece, #08133c) !important;
-  --l: var(--sp-lapis, #0b1a4f) !important;
-  --ld: var(--sp-lapis-derin, #0d1760) !important;
-  --li: var(--sp-lapis-isik, #829ce2) !important;
-  --s: var(--sp-sis, #a9b9e8) !important;
-  --y: var(--sp-gunes, #ffd43b) !important;
-  --c: rgb(130 156 226 / 0.18) !important;
-  --cta: linear-gradient(180deg, #ffe474 0%, #fbc51d 100%) !important;
-  --fb: "Barlow Condensed", "Arial Narrow", sans-serif !important;
-  --fg: "Plus Jakarta Sans", Arial, sans-serif !important;
+  --g: var(--sp-gece, #08133c);
+  --l: var(--sp-lapis, #0b1a4f);
+  --ld: var(--sp-lapis-derin, #0d1760);
+  --li: var(--sp-lapis-isik, #829ce2);
+  --s: var(--sp-sis, #a9b9e8);
+  --y: var(--sp-gunes, #ffd43b);
+  --y2: #fbc51d;
+  --c: rgb(130 156 226 / 0.18);
+  --cta: linear-gradient(180deg, #ffe474 0%, #fbc51d 100%);
+  --fb: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --fg: "Plus Jakarta Sans", Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  box-sizing: border-box !important;
-  margin: 0 0 8px !important;
-  color: #fff !important;
-  font: 500 16px/1.5 var(--fg) !important;
+  box-sizing: border-box;
+  margin: 0 0 8px;
+  color: #fff;
+  font: 500 16px/1.5 var(--fg);
 }
 
 .sp-ana *,
 .sp-ana *::before,
 .sp-ana *::after {
-  box-sizing: border-box !important;
+  box-sizing: border-box;
 }
 
 /* Gizli radio'lar (CSS-only sekme mantığı) */
 .sp-ana input[type="radio"] {
-  position: absolute !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* --------------------------------------------------------------------------
-   Sekmeler
+   Sekmeler – cam zemin, aktif sekmede altın gradyan
    -------------------------------------------------------------------------- */
 
 .sp-ana-sekmeler {
-  display: inline-flex !important;
-  gap: 4px !important;
-  padding: 4px !important;
-  margin: 0 0 14px !important;
-  background: var(--l) !important;
-  border-radius: 999px !important;
-  box-shadow: inset 0 1px 0 var(--c) !important;
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  margin: 0 0 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(13 23 96 / 0.75), rgb(8 19 60 / 0.75));
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 0 0 1px var(--c),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 10px 30px -10px rgb(0 0 0 / 0.5);
 }
 
 .sp-ana-sekmeler label {
-  background: transparent !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  min-height: 40px !important;
-  padding: 10px 20px !important;
-  border-radius: 999px !important;
-  color: var(--s) !important;
-  font: 700 14px/1 var(--fg) !important;
-  white-space: nowrap !important;
-  cursor: pointer !important;
-  transition: background-color 0.18s, color 0.18s !important;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--s);
+  font: 700 14px/1 var(--fg);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
 }
 
 .sp-ana-sekmeler label:hover {
-  color: #fff !important;
+  color: #fff;
+  background-color: rgb(130 156 226 / 0.1);
 }
 
 /* Aktif sekme */
@@ -70,9 +81,13 @@
   #sp-k-ra:checked ~ .sp-ana-sekmeler [for="sp-k-ra"],
   #sp-k-sahin:checked ~ .sp-ana-sekmeler [for="sp-k-sahin"],
   #sp-k-groovy:checked ~ .sp-ana-sekmeler [for="sp-k-groovy"]
-) {
-  background: var(--y) !important;
-  color: var(--l) !important;
+),
+.sp-ana:not(:has(input:checked)) .sp-ana-sekmeler [for="sp-k-ra"] {
+  background: var(--cta);
+  color: var(--l);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 6px 18px -4px rgb(255 212 59 / 0.55);
 }
 
 /* Klavye odağı */
@@ -81,34 +96,46 @@
   #sp-k-sahin:focus-visible ~ .sp-ana-sekmeler [for="sp-k-sahin"],
   #sp-k-groovy:focus-visible ~ .sp-ana-sekmeler [for="sp-k-groovy"]
 ) {
-  outline: 2px solid var(--li) !important;
-  outline-offset: 2px !important;
+  outline: 2px solid var(--li);
+  outline-offset: 2px;
 }
 
 /* --------------------------------------------------------------------------
-   Panolar
+   Panolar – sekme değişince yumuşak giriş
    -------------------------------------------------------------------------- */
 
 .sp-ana-pano {
-  display: none !important;
+  display: none;
 }
 
 :is(
   #sp-k-ra:checked ~ .sp-ana-panolar .sp-pano-ra,
   #sp-k-sahin:checked ~ .sp-ana-panolar .sp-pano-sahin,
   #sp-k-groovy:checked ~ .sp-ana-panolar .sp-pano-groovy
-) {
-  display: block !important;
-}
-
-/* Hiçbir radio seçili değilse ilk sekme varsayılan */
+),
 .sp-ana:not(:has(input:checked)) .sp-pano-ra {
-  display: block !important;
+  display: block;
+  animation: sp-giris 0.5s var(--ease) both;
 }
 
-.sp-ana:not(:has(input:checked)) .sp-ana-sekmeler [for="sp-k-ra"] {
-  background: var(--y) !important;
-  color: var(--l) !important;
+@keyframes sp-giris {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes sp-yuksel {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes sp-yakinlas {
+  from {
+    transform: scale(1.08);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -116,203 +143,328 @@
    -------------------------------------------------------------------------- */
 
 .sp-hero {
-  position: relative !important;
-  display: grid !important;
-  grid-template-columns: 1.08fr 0.92fr !important;
-  min-height: 380px !important;
-  border-radius: 20px !important;
-  overflow: hidden !important;
-  background: var(--g) !important;
-  isolation: isolate !important;
-  box-shadow: inset 0 0 0 1px var(--c) !important;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  min-height: 400px;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 90% at 82% 35%, rgb(255 212 59 / 0.16), transparent 60%),
+    radial-gradient(80% 120% at 0% 100%, rgb(13 23 96 / 0.95), transparent 60%),
+    linear-gradient(135deg, #0b1a4f 0%, #08133c 65%);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.65);
+}
+
+/* Altından maviye geçen ince çerçeve */
+.sp-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgb(255 212 59 / 0.6),
+    rgb(130 156 226 / 0.16) 30%,
+    rgb(130 156 226 / 0.08) 70%,
+    rgb(255 212 59 / 0.4)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 /* Alt kenardaki altın çizgi */
 .sp-hero::after {
-  content: "" !important;
-  position: absolute !important;
-  inset: auto 0 0 0 !important;
-  z-index: 3 !important;
-  height: 1px !important;
-  background: linear-gradient(90deg, transparent, var(--y) 50%, transparent) !important;
-  opacity: 0.8 !important;
+  content: "";
+  position: absolute;
+  inset: auto 10% 0;
+  z-index: 3;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--y) 50%, transparent);
+  box-shadow: 0 0 18px 1px rgb(255 212 59 / 0.45);
+  opacity: 0.9;
 }
 
 .sp-hero-metin {
-  position: relative !important;
-  z-index: 2 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  align-items: flex-start !important;
-  gap: 14px !important;
-  padding: 40px 0 40px 44px !important;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 44px 0 44px 48px;
 }
 
+/* Metin öğeleri sırayla yükselir */
+.sp-hero-metin > * {
+  animation: sp-yuksel 0.6s var(--ease) both;
+}
+
+.sp-hero-metin > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.sp-hero-metin > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+.sp-hero-metin > :nth-child(4) {
+  animation-delay: 0.21s;
+}
+
+/* Rozet – dolu sarı zemin, halka ikon (önceki tasarım korunuyor) */
 .sp-rozet {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  padding: 5px 12px 5px 8px !important;
-  border-radius: 6px !important;
-  background: var(--y) !important;
-  color: var(--l) !important;
-  font: italic 700 14px/1 var(--fb) !important;
-  letter-spacing: 0.06em !important;
-  text-transform: uppercase !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 6px;
+  background: var(--y);
+  color: var(--l);
+  font: italic 700 14px/1 var(--fb);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .sp-rozet::before {
-  content: "" !important;
-  width: 12px !important;
-  height: 12px !important;
-  border-radius: 50% !important;
-  border: 2.5px solid currentColor !important;
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
   box-shadow:
     inset 0 0 0 2px var(--y),
-    inset 0 0 0 6px currentColor !important;
+    inset 0 0 0 6px currentColor;
 }
 
 .sp-hero h2 {
-  max-width: 12ch !important;
-  margin: 0 !important;
-  font: italic 900 clamp(48px, 5.4vw, 76px)/0.92 var(--fb) !important;
-  letter-spacing: -0.005em !important;
+  max-width: 12ch;
+  margin: 0;
+  font: italic 900 clamp(52px, 5.6vw, 80px)/0.9 var(--fb);
+  letter-spacing: -0.005em;
+  text-shadow: 0 4px 30px rgb(0 0 0 / 0.35);
 }
 
 .sp-hero h2 em {
-  font-style: inherit !important;
-  color: var(--y) !important;
+  font-style: inherit;
+  color: var(--y);
+  background: linear-gradient(180deg, #fff3b0 0%, #ffd43b 45%, #ffc414 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none; /* h2'nin koyu gölgesi şeffaf dolgunun üstüne binip karartıyordu */
+  filter: drop-shadow(0 0 18px rgb(255 212 59 / 0.28));
+  padding-right: 0.06em; /* italik son harf kırpılmasın */
 }
 
 .sp-hero p {
-  max-width: 30ch !important;
-  margin: 0 !important;
-  color: var(--s) !important;
+  max-width: 32ch;
+  margin: 0;
+  color: var(--s);
+  font-size: 17px;
 }
 
+/* Görsel – yumuşak geçişli maske, yavaş yakınlaşma */
 .sp-hero-gorsel {
-  position: relative !important;
+  position: relative;
 }
 
 .sp-hero-gorsel::before {
-  content: none !important;
+  content: none;
+}
+
+.sp-hero-gorsel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(0deg, rgb(8 19 60 / 0.5), transparent 35%);
+  pointer-events: none;
 }
 
 .sp-hero-gorsel img {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  object-position: center 30% !important;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 38%) !important;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.55) 20%, #000 45%);
+  animation: sp-yakinlas 9s var(--ease) both;
 }
 
-/* Güneş doğuşu ışığı */
+/* Güneş doğuşu ışığı (HTML'de varsa) */
 .sp-isik {
-  position: absolute !important;
-  z-index: 1 !important;
-  left: 73% !important;
-  top: 33% !important;
-  width: 320px !important;
-  height: 320px !important;
-  translate: -50% -50% !important;
-  border-radius: 50% !important;
-  background: radial-gradient(
-    circle,
-    #ffe9a3 0%,
-    rgb(255 212 59 / 0.22) 35%,
-    transparent 70%
-  ) !important;
-  mix-blend-mode: screen !important;
-  opacity: 0; /* !important YOK: animasyondaki opacity'yi ezerdi, ışık hiç görünmezdi */
-  pointer-events: none !important;
-  animation: sp-dogus 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s forwards !important;
-}
-
-@keyframes sp-dogus {
-  0% {
-    opacity: 0;
-    scale: 0.6;
-  }
-  60% {
-    opacity: 1;
-    scale: 1.08;
-  }
-  100% {
-    opacity: 0.7;
-    scale: 1;
-  }
+  position: absolute;
+  z-index: 1;
+  left: 73%;
+  top: 33%;
+  width: 320px;
+  height: 320px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a3 0%, rgb(255 212 59 / 0.22) 35%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 /* --------------------------------------------------------------------------
-   Buton
+   Buton – parlama süzülmesi + kayan ok
    -------------------------------------------------------------------------- */
 
 .sp-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  min-height: 48px !important;
-  padding: 14px 28px !important;
-  border-radius: 999px !important;
-  background: var(--cta) !important;
-  color: var(--l) !important;
-  font: 700 16px/1 var(--fg) !important;
-  text-decoration: none !important;
-  box-shadow: 0 8px 24px rgb(251 197 29 / 0.25) !important;
-  transition: filter 0.18s, transform 0.18s !important;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 15px 28px 15px 30px;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cta);
+  color: var(--l);
+  font: 800 16px/1 var(--fg);
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 10px 28px -6px rgb(251 197 29 / 0.5);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.sp-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease);
+}
+
+.sp-btn::after {
+  content: "→";
+  font-weight: 800;
+  transition: transform 0.25s var(--ease);
 }
 
 .sp-btn:hover {
-  filter: brightness(1.06) !important;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 16px 36px -8px rgb(251 197 29 / 0.6);
+}
+
+.sp-btn:hover::before {
+  transform: translateX(120%);
+}
+
+.sp-btn:hover::after {
+  transform: translateX(4px);
 }
 
 .sp-btn:active {
-  transform: translateY(1px) !important;
+  transform: translateY(0);
 }
 
 :is(.sp-btn, .sp-kart):focus-visible {
-  outline: 3px solid var(--li) !important;
-  outline-offset: 3px !important;
+  outline: 3px solid var(--li);
+  outline-offset: 3px;
 }
 
 /* --------------------------------------------------------------------------
-   Kartlar
+   Kartlar – yükselme, altın kenar, parlama süzülmesi
    -------------------------------------------------------------------------- */
 
 .sp-kartlar {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 14px !important;
-  margin-top: 14px !important;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
 }
 
 .sp-kartlar-2 {
-  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .sp-kart {
-  position: relative !important;
-  display: block !important;
-  border-radius: 18px !important;
-  overflow: hidden !important;
-  background: var(--l) !important;
-  box-shadow: inset 0 0 0 1px var(--c) !important;
-  text-decoration: none !important;
-  transition: transform 0.18s !important;
+  position: relative;
+  display: block;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--l);
+  box-shadow:
+    inset 0 0 0 1px var(--c),
+    0 14px 30px -18px rgb(0 0 0 / 0.6);
+  text-decoration: none;
+  animation: sp-yuksel 0.6s var(--ease) 0.15s both;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 
-.sp-kart:hover {
-  transform: translateY(-2px) !important;
+.sp-kart + .sp-kart {
+  animation-delay: 0.22s;
+}
+
+.sp-kart + .sp-kart + .sp-kart {
+  animation-delay: 0.29s;
+}
+
+/* Kenar ve parlama, görselin üstünde */
+.sp-kart::before,
+.sp-kart::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.sp-kart::before {
+  box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0);
+  transition: box-shadow 0.3s var(--ease);
+}
+
+.sp-kart::after {
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--ease);
 }
 
 .sp-kart img {
-  display: block !important;
-  width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 520 / 414 !important;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 520 / 414;
+  transition: transform 0.6s var(--ease);
+}
+
+.sp-kart:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px var(--c),
+    0 22px 40px -16px rgb(0 0 0 / 0.7),
+    0 0 30px -10px rgb(255 212 59 / 0.35);
+}
+
+.sp-kart:hover::before {
+  box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0.55);
+}
+
+.sp-kart:hover::after {
+  transform: translateX(120%);
+}
+
+.sp-kart:hover img {
+  transform: scale(1.04);
 }
 
 /* --------------------------------------------------------------------------
@@ -321,62 +473,72 @@
 
 @media (max-width: 760px) {
   .sp-ana-sekmeler {
-    display: flex !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sp-ana-sekmeler label {
+    padding: 10px 18px;
   }
 
   .sp-hero {
-    grid-template-columns: 1fr !important;
-    min-height: 0 !important;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 20px;
   }
 
   .sp-hero-gorsel {
-    position: absolute !important;
-    inset: 0 !important;
+    position: absolute;
+    inset: 0;
   }
 
   .sp-hero-gorsel::before {
-    content: "" !important;
-    position: absolute !important;
-    inset: 0 !important;
-    z-index: 1 !important;
-    background: linear-gradient(0deg, var(--g) 30%, rgb(8 19 60 / 0.35) 100%) !important;
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(0deg, var(--g) 32%, rgb(8 19 60 / 0.3) 100%);
   }
 
   .sp-hero-gorsel img {
-    object-position: 70% 20% !important;
-    mask-image: none !important;
+    object-position: 70% 20%;
+    mask-image: none;
   }
 
   .sp-hero-metin {
-    padding: 150px 20px 24px !important;
+    padding: 160px 20px 26px;
+    gap: 14px;
   }
 
   .sp-hero h2 {
-    font-size: 46px !important;
+    font-size: 48px;
+  }
+
+  .sp-hero p {
+    font-size: 16px;
   }
 
   .sp-isik {
-    left: 70% !important;
-    top: 22% !important;
-    width: 240px !important;
-    height: 240px !important;
+    left: 70%;
+    top: 22%;
+    width: 240px;
+    height: 240px;
   }
 
   .sp-kartlar {
-    display: flex !important;
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory !important;
-    scrollbar-width: none !important;
-    margin-right: -16px !important;
-    padding-right: 16px !important;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-right: -16px;
+    padding-right: 16px;
   }
 
   .sp-kart {
-    flex: 0 0 78% !important;
-    scroll-snap-align: start !important;
+    flex: 0 0 78%;
+    scroll-snap-align: start;
   }
 }
 
@@ -385,13 +547,10 @@
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-isik {
+  .sp-ana *,
+  .sp-ana *::before,
+  .sp-ana *::after {
     animation: none !important;
-    opacity: 0.7 !important;
-  }
-
-  .sp-kart,
-  .sp-btn {
     transition: none !important;
   }
 }
