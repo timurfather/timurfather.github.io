@@ -7,7 +7,8 @@
 
 /* Ortak tema değişkenleri: vitrin (.sp-ana) ve kategori bölümü (.sp-kat) */
 .sp-ana,
-.sp-kat {
+.sp-kat,
+.sp-ozel {
   --g: var(--sp-gece, #08133c);
   --l: var(--sp-lapis, #0b1a4f);
   --ld: var(--sp-lapis-derin, #0d1760);
@@ -30,9 +31,9 @@
   margin: 0 0 8px;
 }
 
-:is(.sp-ana, .sp-kat) *,
-:is(.sp-ana, .sp-kat) *::before,
-:is(.sp-ana, .sp-kat) *::after {
+:is(.sp-ana, .sp-kat, .sp-ozel) *,
+:is(.sp-ana, .sp-kat, .sp-ozel) *::before,
+:is(.sp-ana, .sp-kat, .sp-ozel) *::after {
   box-sizing: border-box;
 }
 
@@ -981,10 +982,324 @@
    Azaltılmış hareket
    -------------------------------------------------------------------------- */
 
+/* ==========================================================================
+   "Sana Özel" vitrini (sayfanın kendi DOM'u — script.js kurar)
+   Platformun banner'ı arkaplana alınır, oyunlar solda çapraz akan sıralarda.
+   Sayfa CSS'i burada geçerli olduğu için seçiciler .sp-ozel ile başlar.
+   ========================================================================== */
+
+[data-sp-ozel="gizli"] {
+  display: none !important;
+}
+
+[data-sp-ozel="kutu"] {
+  display: block !important;
+}
+
+.sp-ozel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 340px;
+  border-radius: 18px;
+  background:
+    var(--sp-ozel-bg, none) right -380px bottom / auto 112% no-repeat,
+    linear-gradient(90deg, #08133c 0%, #0c1c5e 100%);
+  box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8);
+}
+
+/* Altın kenar çizgisi */
+.sp-ozel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(115deg, rgb(130 156 226 / 0.35), rgb(255 212 59 / 0.12) 45%, rgb(255 212 59 / 0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Sol tarafı koyulaştır, metnin altını karart */
+.sp-ozel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, rgb(8 19 60 / 0.9) 0%, rgb(8 19 60 / 0.5) 40%, transparent 62%),
+    radial-gradient(70% 100% at 80% 45%, transparent 35%, rgb(8 19 60 / 0.45) 100%);
+  pointer-events: none;
+}
+
+/* Oyun sıraları */
+.sp-ozel .sp-ozel-akis {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%);
+}
+
+.sp-ozel .sp-ozel-egik {
+  position: absolute;
+  top: 62%;
+  left: -12%;
+  width: 82%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform: translateY(-50%) rotate(-14deg);
+}
+
+.sp-ozel .sp-ozel-sira {
+  overflow: hidden;
+  padding: 6px 0;
+}
+
+.sp-ozel .sp-ozel-serit {
+  display: flex;
+  width: max-content;
+  animation: sp-ozel-kay var(--sure, 30s) linear infinite;
+}
+
+.sp-ozel .sp-ozel-sira:nth-child(even) .sp-ozel-serit {
+  animation-direction: reverse;
+}
+
+.sp-ozel .sp-ozel-sira:hover .sp-ozel-serit,
+.sp-ozel .sp-ozel-sira:focus-within .sp-ozel-serit {
+  animation-play-state: paused;
+}
+
+@keyframes sp-ozel-kay {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.sp-ozel .sp-ozel-kart {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 98px;
+  aspect-ratio: 290 / 342;
+  margin: 0 14px 0 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d1760;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -10px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(130 156 226 / 0.22);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.sp-ozel .sp-ozel-kart img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* Parlama */
+.sp-ozel .sp-ozel-kart::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.6s var(--ease);
+}
+
+.sp-ozel .sp-ozel-kart:hover,
+.sp-ozel .sp-ozel-kart:focus-visible {
+  z-index: 1;
+  transform: translateY(-4px) scale(1.07);
+  box-shadow: 0 16px 28px -10px rgb(0 0 0 / 0.9), 0 0 0 2px var(--y), 0 0 22px rgb(255 212 59 / 0.45);
+  outline: none;
+}
+
+.sp-ozel .sp-ozel-kart:hover::after,
+.sp-ozel .sp-ozel-kart:focus-visible::after {
+  transform: translateX(120%);
+}
+
+/* Hover katmanı: karartma, altın oynat butonu, oyun adı */
+.sp-ozel .sp-ozel-kart-ust {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 6px;
+  background: linear-gradient(180deg, rgb(6 14 46 / 0.25) 0%, rgb(6 14 46 / 0.85) 100%);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.sp-ozel .sp-ozel-kart-ust i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--cta);
+  box-shadow: 0 0 0 4px rgb(255 212 59 / 0.25), 0 6px 16px rgb(0 0 0 / 0.5);
+  transform: scale(0.6);
+  transition: transform 0.35s var(--ease);
+}
+
+.sp-ozel .sp-ozel-kart-ust i::before {
+  content: "";
+  margin-left: 3px;
+  border-style: solid;
+  border-width: 7px 0 7px 11px;
+  border-color: transparent transparent transparent #0b1a4f;
+}
+
+.sp-ozel .sp-ozel-kart-ust b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: #fff;
+  font: 700 11px/1.2 var(--fg);
+  text-align: center;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}
+
+.sp-ozel .sp-ozel-kart:hover .sp-ozel-kart-ust,
+.sp-ozel .sp-ozel-kart:focus-visible .sp-ozel-kart-ust {
+  opacity: 1;
+}
+
+.sp-ozel .sp-ozel-kart:hover .sp-ozel-kart-ust i,
+.sp-ozel .sp-ozel-kart:focus-visible .sp-ozel-kart-ust i {
+  transform: scale(1);
+}
+
+/* Başlık: sağ üstte, arkasında görseli karartan bir gölge */
+.sp-ozel .sp-ozel-metin {
+  position: absolute;
+  top: 26px;
+  right: 30px;
+  z-index: 2;
+  max-width: 46%;
+  text-align: right;
+  pointer-events: none;
+}
+
+.sp-ozel .sp-ozel-metin::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -90px;
+  right: -150px;
+  width: 640px;
+  height: 400px;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(6 14 46 / 0.92) 0%, rgb(6 14 46 / 0.7) 45%, transparent 100%);
+}
+
+.sp-ozel .sp-ozel-logo {
+  display: block;
+  width: auto;
+  height: 34px;
+  max-width: none;
+  margin: 0 0 12px auto;
+  filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.6));
+}
+
+.sp-ozel .sp-ozel-metin h2 {
+  margin: 0;
+  padding: 0;
+  font: italic 900 64px/0.9 var(--fb);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  background: linear-gradient(180deg, #fff6c9 0%, #ffd43b 55%, #f0a915 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.75));
+}
+
+.sp-ozel .sp-ozel-metin p {
+  margin: 8px 0 0;
+  padding: 0;
+  color: #dfe6ff;
+  font: 600 15px/1.35 var(--fg);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.9);
+}
+
+@media (max-width: 760px) {
+  .sp-ozel {
+    height: 310px;
+    border-radius: 14px;
+    background-position: right -150px top, 0 0;
+    background-size: auto 100%, auto;
+  }
+
+  .sp-ozel::after {
+    background:
+      linear-gradient(180deg, rgb(8 19 60 / 0.95) 0%, rgb(8 19 60 / 0.55) 34%, rgb(8 19 60 / 0.45) 100%);
+  }
+
+  .sp-ozel .sp-ozel-akis {
+    -webkit-mask-image: linear-gradient(180deg, transparent 28%, #000 48%);
+    mask-image: linear-gradient(180deg, transparent 28%, #000 48%);
+  }
+
+  .sp-ozel .sp-ozel-egik {
+    top: 68%;
+    left: -12%;
+    width: 140%;
+    gap: 10px;
+    transform: translateY(-50%) rotate(-12deg);
+  }
+
+  .sp-ozel .sp-ozel-kart {
+    width: 72px;
+    margin-right: 10px;
+    border-radius: 10px;
+  }
+
+  .sp-ozel .sp-ozel-metin {
+    top: 18px;
+    right: auto;
+    bottom: auto;
+    left: 18px;
+    max-width: none;
+    text-align: left;
+  }
+
+  .sp-ozel .sp-ozel-metin::before {
+    display: none;
+  }
+
+  .sp-ozel .sp-ozel-logo {
+    height: 24px;
+    margin: 0 0 8px;
+  }
+
+  .sp-ozel .sp-ozel-metin h2 {
+    font-size: 40px;
+  }
+
+  .sp-ozel .sp-ozel-metin p {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :is(.sp-ana, .sp-kat) *,
-  :is(.sp-ana, .sp-kat) *::before,
-  :is(.sp-ana, .sp-kat) *::after {
+  :is(.sp-ana, .sp-kat, .sp-ozel) *,
+  :is(.sp-ana, .sp-kat, .sp-ozel) *::before,
+  :is(.sp-ana, .sp-kat, .sp-ozel) *::after {
     animation: none !important;
     transition: none !important;
   }
