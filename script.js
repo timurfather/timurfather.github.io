@@ -12,7 +12,7 @@
  * script.js yüklenince kuyruktaki her köke CSS'i ekler; sonradan push edilen
  * kökler (SPA geçişi vb.) anında işlenir. Kuyruk boşsa sayfanın kendisi kullanılır.
  *
- * Cache kırma: script.js?v=19 → aynı ?v=19 style.css ve header.css'e de eklenir.
+ * Cache kırma: script.js?v=20 → aynı ?v=20 style.css ve header.css'e de eklenir.
  * Script'in adresi bulunamazsa FALLBACK_BASE_URL + CSS_VERSION kullanılır.
  */
 (() => {
@@ -25,15 +25,17 @@
   const HEADER_LINK_ID = 'sp-header-style';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
   const FALLBACK_BASE_URL = 'https://timurfather.github.io/';
-  const CSS_VERSION = '19';
+  const CSS_VERSION = '20';
 
   /**
-   * Bahis tablosu demo akışı. true iken tüm ziyaretçilerde gerçek satırlar
-   * gizlenir, yerine örnek bahisler akar; başlıkta her zaman "DEMO" etiketi
-   * görünür (örnek veriler gerçek bahis sanılmasın diye). Tasarımı gördükten
-   * sonra false yapın.
+   * Bahis tablosu demo akışı (tasarımı canlı sitede görmek için).
+   * true iken demo YALNIZCA siteyi bir kez ?sp-demo ile açmış tarayıcıda çalışır
+   * (tarayıcı bunu hatırlar; ?sp-demo=0 ile kapatılır). O tarayıcıda gerçek
+   * satırlar gizlenir, yerine örnek bahisler akar. Diğer ziyaretçiler örnek
+   * veriyi görmez, gerçek tabloyu görür. İş bitince false yapın.
    */
   const DEMO_DATA = true;
+  const DEMO_PARAM = 'sp-demo';
 
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
@@ -510,7 +512,42 @@
     return `${on}${govde.slice(0, 2)}••••${govde.slice(-2)}`;
   };
 
+  /* --- Oyun görselleri ------------------------------------------------------
+   * Satırı çizen React bileşeninin `winner` verisinde oyunun küçük görseli var
+   * (images.original). Veriyi yalnızca okuyup ikonun yerine görseli koyuyoruz.
+   * Bulunamazsa (platform yapısı değişirse) ikon olduğu gibi kalır.
+   * ---------------------------------------------------------------------- */
+  const satirVerisi = (satir) => {
+    try {
+      const k = Object.keys(satir).find((x) => x.startsWith('__reactFiber$'));
+      let f = k && satir[k];
+      for (let i = 0; i < 12 && f; i++, f = f.return) {
+        const w = f.memoizedProps?.winner;
+        if (w) return w;
+      }
+    } catch {}
+    return null;
+  };
+
+  /** Satırın ikonunu oyunun görseliyle değiştirir (yalnızca CSS değişkeni + data-*). */
+  const bahisGorsel = (satir) => {
+    if (satir.dataset.spGorsel) return;
+    let src = satir.dataset.spDemoGorsel;
+    if (!src) {
+      const w = satirVerisi(satir);
+      src = w?.images?.original || w?.game?.thumbsVerticalUrl?.original;
+      // Retina için biraz daha büyük boy (görsel servisi boyutu adresten alıyor)
+      if (src) src = src.replace(/\/64x76\//, '/128x152/');
+    }
+    const kap = satir.querySelector('.ui-icon-wrapper')?.parentElement;
+    if (!src || !kap) return;
+    kap.style.setProperty('--sp-gorsel', `url("${src}")`);
+    kap.dataset.spGorselKap = '1';
+    satir.dataset.spGorsel = '1';
+  };
+
   const bahisSatir = (satir) => {
+    bahisGorsel(satir);
     if (satir.dataset.spSatir) return;
     satir.dataset.spSatir = '1';
     const oyuncu = satir.querySelector('p.ui-typography_align_left.ui-typography_strong');
@@ -525,24 +562,75 @@
   /* --- Demo akışı (DEMO_DATA) ---------------------------------------------- */
   const DEMO_LIMIT = 8;
   const DEMO_OYUN = ['Gates of Olympus', 'Sweet Bonanza', 'Big Bass Bonanza', 'Aviator', 'JetX', 'Sugar Rush', 'Book of Dead', 'Wanted Dead or a Wild'];
-  const DEMO_AD = ['kartal', 'firavun', 'sfenks', 'piramit', 'nil', 'gunes', 'altin', 'kobra', 'horus', 'anubis'];
-  const DEMO_TUTAR = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100];
+  // Kullanıcı adı parçaları (platform biçimi: @ad#123456)
+  const DEMO_AD = [
+    'nomad', 'kartal', 'firavun', 'sfenks', 'horus', 'anubis', 'kobra', 'akrep', 'kurt', 'aslan',
+    'deniz', 'emre', 'mert', 'burak', 'kaan', 'can', 'efe', 'ozan', 'serkan', 'baris',
+    'ayse', 'elif', 'zeynep', 'selin', 'ece', 'merve', 'shadow', 'lucky', 'ace', 'maverick',
+    'viper', 'blaze', 'ghost', 'joker', 'king', 'tiger', 'falcon', 'storm', 'neo', 'zed',
+  ];
+  const DEMO_EK = ['', '', '', '34', '06', '35', '07', '_tr', 'x', '01', '99', '1903', '61', '_'];
   const sec = (a) => a[Math.floor(Math.random() * a.length)];
+  /** Ağırlıklı seçim: [[değer, ağırlık], …] */
+  const agirlikli = (liste) => {
+    let r = Math.random() * liste.reduce((t, [, w]) => t + w, 0);
+    for (const [v, w] of liste) if ((r -= w) <= 0) return v;
+    return liste[0][0];
+  };
+  const aralik = (a, b) => a + Math.random() * (b - a);
+
+  const demoKullanici = () => `@${sec(DEMO_AD)}${sec(DEMO_EK)}#${100000 + Math.floor(Math.random() * 900000)}`;
+
+  /** Bahis tutarı: çoğu küçük ve "yamuk", arada orta, nadiren yüksek */
+  const demoBahis = () =>
+    agirlikli([
+      [() => sec([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]), 30],
+      [() => sec([1, 1.2, 1.5, 2, 2.4, 2.5, 3, 4]), 32],
+      [() => sec([5, 6, 7.5, 8, 10, 12, 15]), 22],
+      [() => sec([20, 25, 30, 40, 50, 60, 75]), 11],
+      [() => sec([100, 120, 150, 200, 250, 500]), 5],
+    ])();
+
+  /** Çarpan: çoğu kayıp, sık kısmi kazanç (<1), ara sıra x1–x5, nadiren büyük vuruş */
+  const demoCarpan = () =>
+    +agirlikli([
+      [() => 0, 52],
+      [() => aralik(0.2, 0.95), 14],
+      [() => aralik(1.05, 2.5), 20],
+      [() => aralik(2.5, 8), 9],
+      [() => aralik(8, 40), 4],
+      [() => aralik(40, 500), 1],
+    ])().toFixed(2);
   const KAT_RE = /^x[\d.,]+$/i;
 
-  /** Oyun adları: sitedeki oyun kartlarından (Sana Özel vb.), yoksa sabit liste. */
+  const demoAcik = () => {
+    if (!DEMO_DATA) return false;
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get(DEMO_PARAM) === '0') localStorage.removeItem(DEMO_PARAM);
+      else if (q.has(DEMO_PARAM)) localStorage.setItem(DEMO_PARAM, '1');
+      return localStorage.getItem(DEMO_PARAM) === '1';
+    } catch {
+      return false;
+    }
+  };
+
+  /** Oyunlar: sitedeki oyun kartlarından (ad, sayfa, görsel); yoksa sabit ad listesi. */
   const demoOyunlar = () => {
-    const site = [...document.querySelectorAll('[data-testid="casino-card"] a[aria-label]')]
-      .map((a) => a.getAttribute('aria-label'))
-      .filter(Boolean);
-    return site.length >= 4 ? [...new Set(site)] : DEMO_OYUN;
+    const site = new Map();
+    for (const a of document.querySelectorAll('[data-testid="casino-card"] a[aria-label][href]')) {
+      const ad = a.getAttribute('aria-label');
+      if (!site.has(ad)) site.set(ad, { ad, href: a.getAttribute('href'), src: a.querySelector('img')?.getAttribute('src') || '' });
+    }
+    return site.size >= 4 ? [...site.values()] : DEMO_OYUN.map((ad) => ({ ad, href: '', src: '' }));
   };
 
   /** Gerçek bir satırı kopyalayıp örnek veriyle doldurur (platformun yapısı korunur). */
   const demoSatir = (sablon, oyunlar) => {
     const k = sablon.cloneNode(true);
     for (const e of [k, ...k.querySelectorAll('*')]) {
-      for (const d of ['spSatir', 'spKazan', 'spYeni', 'maske', 'spKat']) delete e.dataset[d];
+      for (const d of ['spSatir', 'spKazan', 'spYeni', 'maske', 'spKat', 'spGorsel', 'spGorselKap', 'spHref', 'spDemoGorsel']) delete e.dataset[d];
+      e.style?.removeProperty('--sp-gorsel');
     }
     k.dataset.flipId = `sp-demo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     k.dataset.spDemo = '1';
@@ -550,11 +638,14 @@
     const ps = [...k.querySelectorAll('p')];
     const oyuncu = k.querySelector('p.ui-typography_align_left.ui-typography_strong');
     const oyun = ps.find((p) => p !== oyuncu && !KAT_RE.test(p.textContent.trim()));
-    if (oyun) oyun.textContent = sec(oyunlar);
-    if (oyuncu) oyuncu.textContent = `@${sec(DEMO_AD)}#${100000 + Math.floor(Math.random() * 900000)}`;
+    const o = sec(oyunlar);
+    if (oyun) oyun.textContent = o.ad;
+    if (o.href) k.dataset.spHref = o.href;
+    if (o.src) k.dataset.spDemoGorsel = o.src;
+    if (oyuncu) oyuncu.textContent = demoKullanici();
 
-    const bet = sec(DEMO_TUTAR);
-    const kat = Math.random() < 0.55 ? 0 : +(1 + Math.random() * (Math.random() < 0.15 ? 40 : 4)).toFixed(2);
+    const bet = demoBahis();
+    const kat = demoCarpan();
     const katP = ps.find((p) => KAT_RE.test(p.textContent.trim()));
     if (katP) katP.textContent = `x${kat}`;
     const tutarlar = k.querySelectorAll('span > span.ui-typography');
@@ -574,8 +665,7 @@
    * Gerçek satırlar CSS ile gizlenir (React'ın satırlarını silmek onu bozar);
    * yalnızca kendi eklediğimiz demo satırlarını ekleyip kaldırıyoruz.
    */
-  const demoBaslat = (kutu, ust) => {
-    ust.dataset.demo = 'DEMO';
+  const demoBaslat = (kutu) => {
     kutu.dataset.spDemoMod = '1';
     const oyunlar = demoOyunlar();
 
@@ -598,6 +688,16 @@
       setTimeout(tik, sablon ? 1400 + Math.random() * 2400 : 500);
     };
     tik();
+  };
+
+  /** Sayfa yenilenmeden adrese git (React Router popstate'i dinler); olmazsa normal geçiş. */
+  const spaGit = (url) => {
+    try {
+      history.pushState({}, '', url);
+      dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    } catch {
+      location.assign(url);
+    }
   };
 
   const bahisKur = ({ tabs, kutu }) => {
@@ -636,7 +736,37 @@
     // Senkron gözlemci: işaret boyamadan önce konur, efekt ilk kareden başlar
     new MutationObserver(() => isle(false)).observe(kutu, { childList: true, subtree: true });
 
-    if (DEMO_DATA) demoBaslat(kutu, tabs.parentElement);
+    // Satırın herhangi bir yerine tıklayınca oyuna git
+    kutu.addEventListener('click', (e) => {
+      const satir = e.target.closest?.('[data-flip-id]');
+      if (!satir || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (satir.dataset.spDemo) {
+        // Demo satırı: sitedeki oyun kartını tıkla (SPA geçişi), yoksa adrese git
+        const href = satir.dataset.spHref;
+        if (!href) return;
+        e.preventDefault();
+        const kart = [...document.querySelectorAll('[data-testid="casino-card"] a[href]')].find((a) => a.getAttribute('href') === href);
+        if (kart) kart.click();
+        else spaGit(href);
+        return;
+      }
+      // Gerçek satır: platformun oyun butonu zaten götürüyor; satırın başka bir
+      // yerine tıklandıysa o butonu tıkla. Buton yoksa (mobil) satır verisindeki
+      // oyun adresine sayfa yenilenmeden git.
+      if (e.target.closest('button')) return;
+      const buton = satir.querySelector('button');
+      if (buton) {
+        buton.click();
+        return;
+      }
+      const url = satirVerisi(satir)?.game?.realUrl;
+      if (!url) return;
+      e.preventDefault();
+      e.stopPropagation();
+      spaGit(url);
+    });
+
+    if (demoAcik()) demoBaslat(kutu);
   };
 
   const bahisUygula = () => {
