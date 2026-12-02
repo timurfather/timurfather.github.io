@@ -34,6 +34,8 @@
 }
 
 .ui-header .ui-header__menu .ui-head-tabs-v2__item {
+  position: relative !important;
+  isolation: isolate;
   height: 44px !important;
   padding: 0 18px !important;
 }
@@ -59,4 +61,93 @@
 
 .ui-header .ui-header__menu .ui-head-tabs-v2__icon {
   margin-right: 8px !important;
+}
+
+/* --------------------------------------------------------------------------
+   İkon rengi
+   SVG'lerin bazıları (ör. Withdraw) rengi dosyada sabit koyu taşıyor; URL'deki
+   renk parametresine uymuyor. brightness(0) önce siyaha, invert(1) beyaza çevirir.
+   Aktif sekme (sarı hap) temanın koyu ikon filtresini korur.
+   -------------------------------------------------------------------------- */
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active) .ui-head-tabs-v2__icon {
+  filter: brightness(0) invert(1) !important;
+  opacity: 1 !important;
+  transition: filter 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Hover: sarı (#FFD43B) yazı + ikon, ortadan açılan parlak alt çizgi,
+   alttan yayılan hafif ışıltı. Temanın koyu hover kutusu kaldırıldı.
+   -------------------------------------------------------------------------- */
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active)::before,
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Alttan yayılan ışıltı */
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active)::before {
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse 75% 90% at 50% 110%,
+    rgb(255 212 59 / 0.2),
+    rgb(255 212 59 / 0) 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Ortadan iki yana açılan alt çizgi */
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active)::after {
+  left: 18px;
+  right: 18px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffd43b;
+  box-shadow: 0 0 10px rgb(255 212 59 / 0.75);
+  transform: scaleX(0);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active):is(:hover, :focus-visible) {
+  background: transparent !important;
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active):is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active):is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active):is(:hover, :focus-visible) .ui-head-tabs-v2__title {
+  color: #ffd43b !important;
+  text-shadow: 0 0 14px rgb(255 212 59 / 0.35);
+}
+
+/* Beyaz ikon → #FFD43B (filtre zinciri hesaplanmış karşılığı) */
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:not(.active):is(:hover, :focus-visible) .ui-head-tabs-v2__icon {
+  filter: brightness(0) invert(70%) sepia(40%) saturate(700%) hue-rotate(2deg) brightness(112%)
+    drop-shadow(0 0 6px rgb(255 212 59 / 0.45)) !important;
+  transform: translateY(-1px);
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__title {
+  transition: color 0.3s ease, text-shadow 0.3s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-header .ui-header__menu .ui-head-tabs-v2__item::before,
+  .ui-header .ui-header__menu .ui-head-tabs-v2__item::after,
+  .ui-header .ui-header__menu .ui-head-tabs-v2__icon,
+  .ui-header .ui-header__menu .ui-head-tabs-v2__title {
+    transition: none !important;
+  }
 }
