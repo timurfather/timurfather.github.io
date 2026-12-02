@@ -12,7 +12,7 @@
  * script.js yüklenince kuyruktaki her köke CSS'i ekler; sonradan push edilen
  * kökler (SPA geçişi vb.) anında işlenir. Kuyruk boşsa sayfanın kendisi kullanılır.
  *
- * Cache kırma: script.js?v=17 → aynı ?v=17 style.css ve header.css'e de eklenir.
+ * Cache kırma: script.js?v=18 → aynı ?v=18 style.css ve header.css'e de eklenir.
  * Script'in adresi bulunamazsa FALLBACK_BASE_URL + CSS_VERSION kullanılır.
  */
 (() => {
@@ -25,7 +25,7 @@
   const HEADER_LINK_ID = 'sp-header-style';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
   const FALLBACK_BASE_URL = 'https://timurfather.github.io/';
-  const CSS_VERSION = '17';
+  const CSS_VERSION = '18';
 
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
@@ -311,13 +311,181 @@
     }
   };
 
-  // React bölümü geç çizer / SPA geçişlerinde yeniden çizer: değişiklikleri izle
-  let ozelZamanlayici = 0;
+  /* ------------------------------------------------------------------------
+   * "Sağlayıcılar" vitrini
+   * Platformun slider'ı (başlık + oklar + 2 sıra logo) gizlenir; yerine solda
+   * başlık, sağda ters yönlere akan iki logo sırası konur. Logo SVG'leri
+   * adresteki renk parametreleriyle (…/{renk1}/{renk2}) beyaz ve altın çekilir.
+   * ---------------------------------------------------------------------- */
+  const SAG_BASLIK = /^(sağlayıcılar|providers)$/i;
+  const SAG_SIRA = 2;
+  const SAG_RENK = /\/[0-9a-f]{6}\/[0-9a-f]{6}$/i;
+  const SAG_METIN = {
+    tr: 'Sevdiğin stüdyoların en iyi oyunları',
+    en: 'Top games from the studios you love',
+  };
+
+  /** Başlık <p> → slider'ı da içeren ilk ata (kutu): içinde başlık satırı + iz. */
+  const sagBul = () => {
+    for (const p of document.querySelectorAll('p.ui-typography')) {
+      if (!SAG_BASLIK.test(p.textContent.trim())) continue;
+      let kutu = p.parentElement;
+      while (kutu && !kutu.querySelector(':scope > [data-slider-track]')) kutu = kutu.parentElement;
+      if (!kutu || kutu === document.body) continue;
+      const iz = kutu.querySelector(':scope > [data-slider-track]');
+      const ust = [...kutu.children].find((c) => c !== iz && c.contains(p));
+      if (ust && iz.querySelector('a[href]')) return { p, ust, iz, kutu };
+    }
+    return null;
+  };
+
+  /** "/casino/slots/providers-is-Pragmatic-Play" → "Pragmatic Play" */
+  const sagAd = (href) => decodeURIComponent((href.match(/providers-is-([^/?#]+)/) || [])[1] || '').replace(/-/g, ' ');
+
+  /**
+   * Platform slider'ın yalnızca görünen sayfasındaki logoları yükler (diğerleri
+   * boş). Bu yüzden logosu henüz gelmemiş sağlayıcılar da listeye alınır; vitrin
+   * onları adıyla gösterir, logo yüklenince yerine koyar (bkz. sagDoldur).
+   */
+  const sagListe = (iz) =>
+    [...iz.querySelectorAll('a[href]')]
+      .map((a) => {
+        const href = a.getAttribute('href');
+        const src = a.querySelector('img')?.getAttribute('src') || '';
+        return { href, src, ad: a.getAttribute('aria-label') || sagAd(href) };
+      })
+      .filter((o) => o.href && o.ad);
+
+  /** Kutucuğa logoyu koyar: beyaz (normal) + altın (hover) iki görsel. */
+  const sagDoldur = (a, src) => {
+    const renkli = SAG_RENK.test(src);
+    for (const [cls, renk] of [['sp-sag-n', 'ffffff/ffffff'], ['sp-sag-a', 'ffd43b/ffe474']]) {
+      const img = document.createElement('img');
+      img.className = cls;
+      img.src = renkli ? src.replace(SAG_RENK, `/${renk}`) : src;
+      img.alt = '';
+      img.decoding = 'async';
+      a.append(img);
+    }
+    a.classList.add('sp-sag-var');
+    if (!renkli) a.classList.add('sp-sag-filtre');
+  };
+
+  const sagLogo = (o, gizli) => {
+    const a = document.createElement('a');
+    a.className = 'sp-sag-logo';
+    a.href = o.href;
+    a.title = o.ad;
+    if (gizli) {
+      a.tabIndex = -1;
+      a.setAttribute('aria-hidden', 'true');
+    } else {
+      a.setAttribute('aria-label', o.ad);
+    }
+    const ad = document.createElement('span');
+    ad.className = 'sp-sag-ad';
+    ad.textContent = o.ad;
+    a.append(ad);
+    if (o.src) sagDoldur(a, o.src);
+    return a;
+  };
+
+  /** Sonradan yüklenen logoları mevcut kutucuklara işler (vitrin yeniden kurulmaz). */
+  const sagGuncelle = (kok, liste) => {
+    const src = new Map(liste.filter((o) => o.src).map((o) => [o.href, o.src]));
+    for (const a of kok.querySelectorAll('.sp-sag-logo:not(.sp-sag-var)')) {
+      const s = src.get(a.getAttribute('href'));
+      if (s) sagDoldur(a, s);
+    }
+  };
+
+  const sagCiz = ({ p, ust, iz, kutu }, liste, imza) => {
+    const lang = (document.documentElement.lang || 'tr').slice(0, 2).toLowerCase();
+
+    const kok = document.createElement('div');
+    kok.className = 'sp-sag';
+    kok.dataset.imza = imza;
+
+    const metin = document.createElement('div');
+    metin.className = 'sp-sag-metin';
+    const h = document.createElement('h2');
+    h.textContent = p.textContent.trim().toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US');
+    const alt = document.createElement('p');
+    alt.textContent = SAG_METIN[lang] ?? SAG_METIN.en;
+    metin.append(h, alt);
+
+    // Liste sıralara bölünür; her sıra ekranı dolduracak kadar tekrarlanır ve
+    // kesintisiz döngü için iki kez yan yana konur. Sıralar ters yönlere akar.
+    const akis = document.createElement('div');
+    akis.className = 'sp-sag-akis';
+    const boy = Math.ceil(liste.length / SAG_SIRA);
+    for (let r = 0; r < SAG_SIRA; r++) {
+      let parca = liste.slice(r * boy, (r + 1) * boy);
+      if (!parca.length) parca = liste;
+      const set = Array.from({ length: Math.max(1, Math.ceil(8 / parca.length)) }, () => parca).flat();
+      const sira = document.createElement('div');
+      sira.className = 'sp-sag-sira';
+      const serit = document.createElement('div');
+      serit.className = 'sp-sag-serit';
+      serit.style.setProperty('--sure', `${set.length * 3.5}s`);
+      [...set, ...set].forEach((o, i) => serit.append(sagLogo(o, i >= parca.length)));
+      sira.append(serit);
+      akis.append(sira);
+    }
+
+    kok.append(metin, akis);
+
+    kok.addEventListener('click', (e) => {
+      const logo = e.target.closest('.sp-sag-logo');
+      if (!logo || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const href = logo.getAttribute('href');
+      const asil = [...iz.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === href);
+      if (!asil) return;
+      e.preventDefault();
+      asil.click();
+    });
+
+    kutu.querySelector(':scope > .sp-sag')?.remove();
+    ust.dataset.spOzel = 'gizli';
+    // Slider'ı tamamen gizleme: görünmez ama ekranda kalsın ki platform
+    // tüm logoları yüklesin (logolar ancak görünür alana girince çiziliyor)
+    iz.dataset.spOzel = 'yukle';
+    iz.setAttribute('aria-hidden', 'true');
+    iz.querySelectorAll('a[href]').forEach((a) => (a.tabIndex = -1));
+    kutu.dataset.spOzel = 'kutu';
+    kutu.append(kok);
+  };
+
+  const sagUygula = () => {
+    try {
+      const b = sagBul();
+      if (!b) return;
+      const liste = sagListe(b.iz);
+      if (!liste.length) return;
+      const imza = liste.map((o) => o.href).join('|');
+      const mevcut = b.kutu.querySelector(':scope > .sp-sag');
+      if (mevcut?.dataset.imza === imza && b.ust.dataset.spOzel === 'gizli') {
+        sagGuncelle(mevcut, liste);
+        return;
+      }
+      ensureStylesheet(document);
+      sagCiz(b, liste, imza);
+    } catch (err) {
+      console.warn('[spinra] Sağlayıcılar vitrini kurulamadı:', err);
+    }
+  };
+
+  // React bölümleri geç çizer / SPA geçişlerinde yeniden çizer: değişiklikleri izle
+  const vitrinler = () => {
+    ozelUygula();
+    sagUygula();
+  };
+  let vitrinZamanlayici = 0;
   new MutationObserver(() => {
-    clearTimeout(ozelZamanlayici);
-    ozelZamanlayici = setTimeout(ozelUygula, 150);
+    clearTimeout(vitrinZamanlayici);
+    vitrinZamanlayici = setTimeout(vitrinler, 150);
   }).observe(document.documentElement, { childList: true, subtree: true });
-  ozelUygula();
+  vitrinler();
 
   // Kuyruğu işle, sonraki push'ları doğrudan mount'a yönlendir
   const queued = Array.isArray(window.__spAnaRoots) ? window.__spAnaRoots : [];
