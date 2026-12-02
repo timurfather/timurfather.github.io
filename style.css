@@ -1699,7 +1699,16 @@
 }
 
 [data-sp-bahis="ust"][data-demo]::after {
-  display: none !important;
+  content: attr(data-demo);
+  position: absolute;
+  top: 24px;
+  right: 22px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #ff7a1a;
+  color: #1a0b00;
+  font: italic 800 13px/1 var(--fb);
+  letter-spacing: 0.12em;
 }
 
 
