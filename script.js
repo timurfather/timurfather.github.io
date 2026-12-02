@@ -12,7 +12,7 @@
  * script.js yüklenince kuyruktaki her köke CSS'i ekler; sonradan push edilen
  * kökler (SPA geçişi vb.) anında işlenir. Kuyruk boşsa sayfanın kendisi kullanılır.
  *
- * Cache kırma: script.js?v=20 → aynı ?v=20 style.css ve header.css'e de eklenir.
+ * Cache kırma: script.js?v=21 → aynı ?v=21 style.css ve header.css'e de eklenir.
  * Script'in adresi bulunamazsa FALLBACK_BASE_URL + CSS_VERSION kullanılır.
  */
 (() => {
@@ -25,17 +25,15 @@
   const HEADER_LINK_ID = 'sp-header-style';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
   const FALLBACK_BASE_URL = 'https://timurfather.github.io/';
-  const CSS_VERSION = '20';
+  const CSS_VERSION = '21';
 
   /**
    * Bahis tablosu demo akışı (tasarımı canlı sitede görmek için).
-   * true iken demo YALNIZCA siteyi bir kez ?sp-demo ile açmış tarayıcıda çalışır
-   * (tarayıcı bunu hatırlar; ?sp-demo=0 ile kapatılır). O tarayıcıda gerçek
-   * satırlar gizlenir, yerine örnek bahisler akar. Diğer ziyaretçiler örnek
-   * veriyi görmez, gerçek tabloyu görür. İş bitince false yapın.
+   * true iken tüm ziyaretçilerde gerçek satırlar gizlenir, yerine örnek bahisler
+   * akar; başlığın sağında her zaman "DEMO" etiketi görünür (örnek veriler
+   * gerçek bahis sanılmasın diye). Tasarımı gördükten sonra false yapın.
    */
   const DEMO_DATA = true;
-  const DEMO_PARAM = 'sp-demo';
 
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
@@ -603,18 +601,6 @@
     ])().toFixed(2);
   const KAT_RE = /^x[\d.,]+$/i;
 
-  const demoAcik = () => {
-    if (!DEMO_DATA) return false;
-    try {
-      const q = new URLSearchParams(location.search);
-      if (q.get(DEMO_PARAM) === '0') localStorage.removeItem(DEMO_PARAM);
-      else if (q.has(DEMO_PARAM)) localStorage.setItem(DEMO_PARAM, '1');
-      return localStorage.getItem(DEMO_PARAM) === '1';
-    } catch {
-      return false;
-    }
-  };
-
   /** Oyunlar: sitedeki oyun kartlarından (ad, sayfa, görsel); yoksa sabit ad listesi. */
   const demoOyunlar = () => {
     const site = new Map();
@@ -665,7 +651,8 @@
    * Gerçek satırlar CSS ile gizlenir (React'ın satırlarını silmek onu bozar);
    * yalnızca kendi eklediğimiz demo satırlarını ekleyip kaldırıyoruz.
    */
-  const demoBaslat = (kutu) => {
+  const demoBaslat = (kutu, ust) => {
+    ust.dataset.demo = 'DEMO';
     kutu.dataset.spDemoMod = '1';
     const oyunlar = demoOyunlar();
 
@@ -766,7 +753,7 @@
       spaGit(url);
     });
 
-    if (demoAcik()) demoBaslat(kutu);
+    if (DEMO_DATA) demoBaslat(kutu, tabs.parentElement);
   };
 
   const bahisUygula = () => {

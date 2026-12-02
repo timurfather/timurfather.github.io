@@ -1693,9 +1693,22 @@
   color: #0b1a4f !important;
 }
 
-/* Demo modu (script.js DEMO_DATA, yalnızca ?sp-demo açılmış tarayıcıda): gerçek satırlar gizli */
+/* Demo modu (script.js DEMO_DATA): gerçek satırlar gizli, "DEMO" etiketi görünür */
 [data-sp-demo-mod] [data-flip-id]:not([data-sp-demo]) {
   display: none !important;
+}
+
+[data-sp-bahis="ust"][data-demo]::after {
+  content: attr(data-demo);
+  position: absolute;
+  top: 24px;
+  right: 22px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #ff7a1a;
+  color: #1a0b00;
+  font: italic 800 13px/1 var(--fb);
+  letter-spacing: 0.12em;
 }
 
 
