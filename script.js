@@ -9,6 +9,11 @@
  * İsteğe bağlı:
  *   data-css="https://.../baska.css"  → CSS adresini elle belirt
  *   script.js?v=3                     → aynı ?v=3 style.css'e de eklenir (cache kırma)
+ *
+ * Not: Bazı platformlar eklenen <script>'i kendi yöntemiyle çalıştırır;
+ * o zaman document.currentScript null olur ve script kendi adresini bilemez.
+ * Bu durumda FALLBACK_CSS_URL + CSS_VERSION kullanılır. CSS'i güncellediğinde
+ * CSS_VERSION'ı artır.
  */
 (() => {
   'use strict';
@@ -20,6 +25,8 @@
   const CSS_LINK_ID = 'sp-ana-style';
   const ROOT_SELECTOR = '.sp-ana';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
+  const FALLBACK_CSS_URL = 'https://timurfather.github.io/style.css';
+  const CSS_VERSION = '2';
 
   /** Bu script'in <script> elemanını bulur. */
   const findSelf = () =>
@@ -27,14 +34,17 @@
     [...document.scripts].find((s) => /\/script\.js(\?|#|$)/.test(s.src)) ??
     null;
 
-  /** CSS adresini, script'in kendi adresine göre çözer. */
+  /** CSS adresini, script'in kendi adresine göre çözer; bulamazsa sabit adrese düşer. */
   const resolveCssUrl = (self) => {
     if (self?.dataset.css) return self.dataset.css;
-    if (!self?.src) return null;
 
-    const url = new URL('style.css', self.src);
-    url.search = new URL(self.src).search; // ?v=... cache kırıcıyı taşı
-    return url.href;
+    if (self?.src) {
+      const url = new URL('style.css', self.src);
+      url.search = new URL(self.src).search; // ?v=... cache kırıcıyı taşı
+      return url.href;
+    }
+
+    return `${FALLBACK_CSS_URL}?v=${CSS_VERSION}`;
   };
 
   /** <link rel="stylesheet"> ekler (zaten varsa eklemez). */
