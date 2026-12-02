@@ -2,6 +2,7 @@
  * Spinra – Ana sayfa vitrin yükleyicisi
  * - style.css'i widget'ın bulunduğu köke (sayfa ya da CMS bloğunun shadow root'u) ekler
  * - Varsayılan sekmeyi (Ra) seçili tutar, blok yeniden çizilirse tekrar uygular
+ * - header.css'i sayfanın kendi <head>'ine ekler (header shadow root'ta değil)
  *
  * CMS bloğunda `document` bloğun shadow root'udur; sayfanın <head>'indeki CSS
  * shadow root'un içine işlemez. Bu yüzden yükleyici kökü kuyruğa koyar:
@@ -11,8 +12,8 @@
  * script.js yüklenince kuyruktaki her köke CSS'i ekler; sonradan push edilen
  * kökler (SPA geçişi vb.) anında işlenir. Kuyruk boşsa sayfanın kendisi kullanılır.
  *
- * Cache kırma: script.js?v=4 → aynı ?v=4 style.css'e de eklenir.
- * Script'in adresi bulunamazsa FALLBACK_CSS_URL + CSS_VERSION kullanılır.
+ * Cache kırma: script.js?v=5 → aynı ?v=5 style.css ve header.css'e de eklenir.
+ * Script'in adresi bulunamazsa FALLBACK_BASE_URL + CSS_VERSION kullanılır.
  */
 (() => {
   'use strict';
@@ -21,9 +22,10 @@
   window.__spAnaLoaded = true;
 
   const CSS_LINK_ID = 'sp-ana-style';
+  const HEADER_LINK_ID = 'sp-header-style';
   const DEFAULT_RADIO_ID = 'sp-k-ra';
-  const FALLBACK_CSS_URL = 'https://timurfather.github.io/style.css';
-  const CSS_VERSION = '4';
+  const FALLBACK_BASE_URL = 'https://timurfather.github.io/';
+  const CSS_VERSION = '5';
 
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
@@ -31,15 +33,18 @@
     [...document.scripts].find((s) => /\/script\.js(\?|#|$)/.test(s.src)) ??
     null;
 
-  const cssUrl = (() => {
-    if (self?.dataset.css) return self.dataset.css;
+  /** Bu script'in yanındaki bir dosyanın adresi (?v=... cache kırıcıyı taşır). */
+  const assetUrl = (name) => {
     if (self?.src) {
-      const url = new URL('style.css', self.src);
-      url.search = new URL(self.src).search; // ?v=... cache kırıcıyı taşı
+      const url = new URL(name, self.src);
+      url.search = new URL(self.src).search;
       return url.href;
     }
-    return `${FALLBACK_CSS_URL}?v=${CSS_VERSION}`;
-  })();
+    return `${FALLBACK_BASE_URL}${name}?v=${CSS_VERSION}`;
+  };
+
+  const cssUrl = self?.dataset.css || assetUrl('style.css');
+  const headerCssUrl = assetUrl('header.css');
 
   const isRoot = (r) => r && typeof r.querySelector === 'function' && typeof r.appendChild === 'function';
 
@@ -56,16 +61,16 @@
     }
   };
 
-  /** Köke <link rel="stylesheet"> ekler (zaten varsa eklemez). */
-  const ensureStylesheet = (root) => {
-    if (root.querySelector(`#${CSS_LINK_ID}`)) return;
+  /** Köke <link rel="stylesheet"> ekler (aynı id'li link varsa eklemez). */
+  const ensureStylesheet = (root, id = CSS_LINK_ID, href = cssUrl) => {
+    if (root.querySelector(`#${id}`)) return;
 
     const link = document.createElement('link');
-    link.id = CSS_LINK_ID;
+    link.id = id;
     link.rel = 'stylesheet';
-    link.href = cssUrl;
+    link.href = href;
     link.crossOrigin = 'anonymous';
-    link.addEventListener('error', () => console.warn('[spinra] style.css yüklenemedi:', cssUrl));
+    link.addEventListener('error', () => console.warn('[spinra] CSS yüklenemedi:', href));
 
     // Document → <head>; ShadowRoot → kökün kendisi
     (root.head ?? root).append(link);
@@ -102,6 +107,13 @@
       console.warn('[spinra] başlatılamadı:', err);
     }
   };
+
+  // Header sayfanın kendi DOM'unda: header.css her zaman window.document'e
+  try {
+    ensureStylesheet(document, HEADER_LINK_ID, headerCssUrl);
+  } catch (err) {
+    console.warn('[spinra] header.css eklenemedi:', err);
+  }
 
   // Kuyruğu işle, sonraki push'ları doğrudan mount'a yönlendir
   const queued = Array.isArray(window.__spAnaRoots) ? window.__spAnaRoots : [];

@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Spinra – Header menüsü (Casino / Live Casino / Sport / Withdraw)
+   Sayfanın kendi DOM'unda; script.js bu dosyayı window.document.head'e ekler.
+   Arka plan kaldırıldı, öğeler büyütüldü, menü header'ın sol tarafına yayıldı.
+
+   Sitedeki "Ra'nın Kapısı tema v1" CSS'i header'ı !important ile biçimliyor
+   (ör. `.ui-header .ui-head-tabs-v2`, `.ui-header__menu>:nth-child(2)`).
+   Buradaki seçiciler bir kademe daha özgül (.ui-header .ui-header__menu …),
+   böylece yüklenme sırasından bağımsız olarak kazanırlar. Hover/aktif sekme
+   renkleri temadan gelmeye devam eder.
+
+   Build'de üretilen hash'li sınıflar (Kg3kv… vb.) kullanılmıyor; site
+   güncellense de seçiciler kırılmaz.
+   ========================================================================== */
+
+/* Menüyü saran kutu, butonlara kadar kalan boşluğu kaplasın */
+.ui-header .ui-header__menu > :has(> .ui-head-tabs-v2) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: flex-start !important;
+}
+
+/* Menü: arka plansız, sola yaslı, eşit aralıklarla yayılmış */
+.ui-header .ui-header__menu .ui-head-tabs-v2 {
+  width: 100% !important;
+  max-width: 720px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  gap: 4px !important;
+  justify-content: space-between !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item {
+  height: 44px !important;
+  padding: 0 18px !important;
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__item:focus-visible {
+  outline: 2px solid var(--sp-gunes, #ffd43b);
+  outline-offset: 2px;
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__title {
+  font-size: 16px !important;
+  line-height: 20px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+/* İkon boyutu HTML'de inline style (16px) — yalnızca !important ezebilir */
+.ui-header .ui-header__menu .ui-head-tabs-v2__icon,
+.ui-header .ui-header__menu .ui-head-tabs-v2__icon > .ui-image-loader-wrapper {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.ui-header .ui-header__menu .ui-head-tabs-v2__icon {
+  margin-right: 8px !important;
+}
