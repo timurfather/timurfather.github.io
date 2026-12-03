@@ -43,6 +43,14 @@
    */
   const SNOW_MODE = true;
 
+  /**
+   * Thoth maskotu: sağ altta 3D Thoth (Sketchfab) arada bir asasını kaldırıp
+   * VIP seviye atlama bonusunu tanıtan kartı açar. Yalnızca masaüstünde, hızlı
+   * bağlantıda ve "hareketi azalt" kapalıyken yüklenir; kullanıcı "Gizle" derse
+   * bir daha gösterilmez (localStorage). Kapatmak için false yapın.
+   */
+  const THOTH_MODE = true;
+
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
     document.currentScript ??
@@ -1238,6 +1246,227 @@
     vitrinZamanlayici = setTimeout(vitrinler, 150);
   }).observe(document.documentElement, { childList: true, subtree: true });
   vitrinler();
+
+  /**
+   * Thoth maskotu (bkz. THOTH_MODE). Sketchfab görüntüleyicisi 1000×1000 iframe
+   * olarak W×H'lik taşmasız pencereye kırpılır; kamera modeli pencerenin ortasına
+   * kaydırılır. Görüntüleyicinin ipucu ve yazıları pencere dışında kalır.
+   */
+  const thothKur = () => {
+    const ANAHTAR = 'sp-thoth-kapali';
+    const UID = 'b8c0ecaa0780458b86774b3a576bf28f';
+    const IDLE = '4d39f9adcd3e48eb986bd01c8934416a';
+    const SKILL = '69189e9633694ef68caf8a725f9d9e07';
+    const W = 200, H = 275, BOY = 1000, PX = 700, PY = 560, FOV = 30;
+    const DONGU_MS = 16000, KART_MS = 7000, ZAMAN_ASIMI_MS = 8000;
+
+    const yavasBaglanti = () => {
+      const c = navigator.connection;
+      return Boolean(
+        c?.saveData ||
+          (c && /2g|3g/.test(c.effectiveType || '')) ||
+          (c?.downlink && c.downlink < 1.5) ||
+          matchMedia('(prefers-reduced-data: reduce)').matches
+      );
+    };
+    let kapali = false;
+    try {
+      kapali = Boolean(localStorage.getItem(ANAHTAR));
+    } catch {}
+    if (
+      kapali ||
+      document.getElementById('sp-thoth') ||
+      matchMedia('(max-width: 900px)').matches ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      yavasBaglanti()
+    )
+      return;
+
+    const lang = (document.documentElement.lang || 'tr').slice(0, 2).toLowerCase();
+    const metin =
+      lang === 'tr'
+        ? { baslik: 'SEVİYE ATLAMA BONUSU', gizle: 'Gizle', gizleEtiket: 'Karakteri gizle', kapat: 'Kartı kapat' }
+        : { baslik: 'LEVEL UP BONUS', gizle: 'Hide', gizleEtiket: 'Hide character', kapat: 'Close card' };
+    const zamanlayicilar = [];
+    const sonra = (fn, ms) => zamanlayicilar.push(setTimeout(fn, ms));
+
+    const st = document.createElement('style');
+    st.id = 'sp-thoth-stil';
+    st.textContent = `
+#sp-thoth{--e:cubic-bezier(.2,.8,.2,1);position:fixed;right:12px;bottom:0;width:${W}px;height:${H}px;z-index:99990;pointer-events:none;opacity:0;translate:0 24px;transition:opacity .9s ease,translate .9s var(--e)}
+#sp-thoth.sp-th-hazir{opacity:1;translate:0 0}
+#sp-thoth.sp-th-gidiyor{opacity:0;translate:0 24px}
+#sp-thoth .sp-th-sahne{position:absolute;inset:0;overflow:hidden}
+#sp-thoth .sp-th-sahne iframe{position:absolute;left:${-PX}px;top:${-PY}px;width:${BOY}px;height:${BOY}px;border:0;pointer-events:none;background:transparent}
+#sp-thoth .sp-th-isik{position:absolute;left:46%;bottom:12px;width:100px;height:14px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgb(255 212 59/.32),transparent);filter:blur(3px)}
+#sp-thoth .sp-th-kar{position:absolute;left:0;top:-70px;z-index:1;width:100%;height:calc(100% + 70px);pointer-events:none;-webkit-mask:radial-gradient(75% 62% at 50% 52%,#000 50%,transparent 100%);mask:radial-gradient(75% 62% at 50% 52%,#000 50%,transparent 100%)}
+#sp-thoth .sp-th-gizle{position:absolute;top:30px;right:40px;z-index:2;display:flex;align-items:center;gap:0;height:28px;padding:0 8px;border:0;border-radius:999px;background:linear-gradient(160deg,#0d1760,#08133c);box-shadow:inset 0 0 0 1px rgb(255 212 59/.45),0 8px 18px -8px rgb(0 0 0/.8);color:#fff;font:700 11px/1 "Plus Jakarta Sans",Arial,sans-serif;cursor:pointer;pointer-events:auto;transition:gap .3s var(--e),background .25s,box-shadow .25s}
+#sp-thoth .sp-th-gizle span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .3s var(--e)}
+#sp-thoth .sp-th-gizle:hover,#sp-thoth .sp-th-gizle:focus-visible{gap:6px;background:linear-gradient(180deg,#ffe474,#fbc51d);color:#0b1a4f;box-shadow:0 8px 20px -6px rgb(251 197 29/.6)}
+#sp-thoth .sp-th-gizle:hover span,#sp-thoth .sp-th-gizle:focus-visible span{max-width:60px}
+#sp-thoth .sp-th-kart{position:absolute;right:${W - 24}px;bottom:120px;z-index:3;width:290px;opacity:0;translate:14px 8px;scale:.94;transform-origin:100% 100%;transition:opacity .5s var(--e),translate .6s var(--e),scale .6s var(--e);pointer-events:none}
+#sp-thoth.sp-th-acik .sp-th-kart{opacity:1;translate:0 0;scale:1;pointer-events:auto}
+#sp-thoth .sp-th-link{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 22px 24px;border-radius:22px;color:#fff;text-decoration:none;background:radial-gradient(85% 75% at 25% 20%,rgb(255 212 59/.14),transparent 65%),linear-gradient(160deg,#0d1760 0%,#08133c 100%);box-shadow:0 18px 40px -20px rgb(0 0 0/.85);transition:transform .3s var(--e),box-shadow .3s var(--e)}
+#sp-thoth .sp-th-link::before{content:"";position:absolute;inset:0;z-index:3;padding:1px;border-radius:inherit;background:linear-gradient(145deg,rgb(255 212 59/.5),rgb(130 156 226/.14) 35%,rgb(130 156 226/.08) 70%,rgb(255 212 59/.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+#sp-thoth .sp-th-link::after{content:"";position:absolute;top:-40px;right:-40px;z-index:-1;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgb(255 212 59/.22),transparent 65%)}
+#sp-thoth .sp-th-link:hover{transform:translateY(-4px);box-shadow:0 24px 44px -20px rgb(0 0 0/.85),0 0 36px -12px rgb(255 212 59/.45)}
+#sp-thoth .sp-th-baslik{position:relative;z-index:1;font:italic 900 34px/.98 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;text-shadow:0 4px 24px rgb(0 0 0/.35)}
+#sp-thoth .sp-th-ok{position:absolute;right:14px;bottom:14px;z-index:2;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgb(130 156 226/.14);box-shadow:inset 0 0 0 1px rgb(130 156 226/.2);color:#ffd43b;transition:background-color .3s,color .3s,transform .3s var(--e)}
+#sp-thoth .sp-th-ok::before{content:"";width:8px;height:8px;margin-left:-3px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg)}
+#sp-thoth .sp-th-link:hover .sp-th-ok{background:#ffd43b;color:#0b1a4f;transform:translateX(3px)}
+#sp-thoth .sp-th-sure{position:absolute;left:18px;right:18px;bottom:0;z-index:4;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffe474,#fbc51d);transform-origin:left;scale:0 1}
+#sp-thoth.sp-th-acik .sp-th-sure{animation:sp-th-sure ${KART_MS}ms linear both}
+#sp-thoth .sp-th-kart:hover .sp-th-sure{animation-play-state:paused}
+@keyframes sp-th-sure{from{scale:1 1}to{scale:0 1}}
+#sp-thoth .sp-th-kapat{position:absolute;top:-8px;left:-8px;z-index:5;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#0b1a4f;box-shadow:inset 0 0 0 1px rgb(130 156 226/.4),0 6px 14px -4px rgb(0 0 0/.7);color:#a9b9e8;cursor:pointer;transition:background .2s,color .2s}
+#sp-thoth .sp-th-kapat:hover{background:#ffd43b;color:#0b1a4f}
+#sp-thoth .sp-th-kapat svg,#sp-thoth .sp-th-gizle svg{display:block;flex:none}
+#sp-thoth .sp-th-kapat svg{width:9px;height:9px}
+#sp-thoth .sp-th-gizle svg{width:10px;height:10px}`;
+    document.head.appendChild(st);
+
+    const carpi =
+      '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    const kutu = document.createElement('div');
+    kutu.id = 'sp-thoth';
+    kutu.innerHTML = `<div class="sp-th-isik"></div><div class="sp-th-sahne"><iframe title="Thoth" allow="autoplay" tabindex="-1" aria-hidden="true"></iframe></div>${SNOW_MODE ? '<canvas class="sp-th-kar" aria-hidden="true"></canvas>' : ''}
+<button class="sp-th-gizle" type="button" aria-label="${metin.gizleEtiket}">${carpi}<span>${metin.gizle}</span></button>
+<div class="sp-th-kart" role="status"><button class="sp-th-kapat" type="button" aria-label="${metin.kapat}">${carpi}</button>
+<a class="sp-th-link" href="/statuses"><span class="sp-th-baslik">${metin.baslik}</span><span class="sp-th-ok" aria-hidden="true"></span><span class="sp-th-sure"></span></a></div>`;
+    document.body.appendChild(kutu);
+
+    // Modelin üzerine yağan kar (SNOW_MODE): katmanlı, salınan taneler; sekme gizliyken durur.
+    const kar = () => {
+      const c = kutu.querySelector('.sp-th-kar');
+      if (!c) return;
+      const x = c.getContext('2d');
+      const dpr = Math.min(devicePixelRatio || 1, 2), KW = W, KH = H + 70;
+      c.width = KW * dpr;
+      c.height = KH * dpr;
+      x.scale(dpr, dpr);
+      const yeni = (ilk) => {
+        const z = Math.random();
+        return { x: Math.random() * KW, y: ilk ? Math.random() * KH : -4, r: 0.6 + z * 1.9, v: 14 + z * 28, a: 0.35 + z * 0.55, f: Math.random() * 6.28, s: 0.6 + Math.random() * 1.2, g: 5 + z * 10 };
+      };
+      const p = Array.from({ length: 48 }, () => yeni(true));
+      let son = performance.now();
+      const kare = (t) => {
+        if (!kutu.isConnected) return;
+        const dt = Math.min((t - son) / 1000, 0.05);
+        son = t;
+        if (!document.hidden) {
+          x.clearRect(0, 0, KW, KH);
+          x.shadowColor = 'rgba(220,235,255,.9)';
+          for (const k of p) {
+            k.y += k.v * dt;
+            k.f += k.s * dt;
+            k.x += Math.sin(k.f) * k.g * dt;
+            if (k.y > KH + 4 || k.x < -6 || k.x > KW + 6) Object.assign(k, yeni(false));
+            x.beginPath();
+            x.arc(k.x, k.y, k.r, 0, 6.283);
+            x.fillStyle = `rgba(255,255,255,${k.a})`;
+            x.shadowBlur = k.r * 3;
+            x.fill();
+          }
+        }
+        requestAnimationFrame(kare);
+      };
+      requestAnimationFrame(kare);
+    };
+
+    let dongu = 0, gorunurluk = null;
+    const kartiKapat = () => kutu.classList.remove('sp-th-acik');
+    const yokEt = () => {
+      clearInterval(dongu);
+      zamanlayicilar.forEach(clearTimeout);
+      if (gorunurluk) document.removeEventListener('visibilitychange', gorunurluk);
+      kutu.classList.add('sp-th-gidiyor');
+      setTimeout(() => {
+        kutu.remove();
+        st.remove();
+      }, 900);
+    };
+    kutu.querySelector('.sp-th-kapat').onclick = kartiKapat;
+    kutu.querySelector('.sp-th-gizle').onclick = () => {
+      try {
+        localStorage.setItem(ANAHTAR, String(Date.now()));
+      } catch {}
+      yokEt();
+    };
+    kutu.querySelector('.sp-th-link').addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      kartiKapat();
+      spaGit('/statuses');
+    });
+
+    // Kamerayı modeli pencerenin ortasına alacak şekilde kaydır (k: uzaklık, ix/iy: ince ayar px).
+    const kadraj = (api, k = 13.8, ix = -6, iy = -36) => {
+      const sx = PX + W / 2 - BOY / 2 + ix, sy = PY + H / 2 - BOY / 2 + iy;
+      const d = [34.5, -40.94], dl = Math.hypot(d[0], d[1]);
+      const wpp = (2 * dl * k * Math.tan((FOV * Math.PI) / 360)) / BOY;
+      const sag = [-d[1] / dl, d[0] / dl], t0 = [6, -0.79, 60];
+      const h = [t0[0] - sx * wpp * sag[0], t0[1] - sx * wpp * sag[1], t0[2] + sy * wpp];
+      api.setCameraLookAt([h[0] + d[0] * k, h[1] + d[1] * k, h[2] + 30], h, 0.01);
+    };
+
+    const baslat = () => {
+      const zamanAsimi = setTimeout(yokEt, ZAMAN_ASIMI_MS);
+      const client = new window.Sketchfab(kutu.querySelector('iframe'));
+      client.init(UID, {
+        autostart: 1, preload: 1, transparent: 1, dnt: 1, camera: 0, scrollwheel: 0,
+        ui_hint: 0, ui_controls: 0, ui_infos: 0, ui_watermark: 0, ui_loading: 0,
+        error: () => {
+          clearTimeout(zamanAsimi);
+          yokEt();
+        },
+        success: (api) => {
+          api.start();
+          api.addEventListener('viewerready', () => {
+            clearTimeout(zamanAsimi);
+            api.setPostProcessing({ enable: false }, () => {});
+            api.setBackground({ transparent: true }, () => {});
+            api.setFov(FOV, () => kadraj(api));
+            const bosta = () => api.setCurrentAnimationByUID(IDLE, () => api.setCycleMode('loop', () => api.play()));
+            const tanit = () => {
+              // Sekme gizliyse ya da zaten VIP sayfasındaysa tanıtma
+              if (document.hidden || /\/statuses(\/|$)/.test(location.pathname)) return;
+              api.setCurrentAnimationByUID(SKILL, () => api.setCycleMode('one', () => api.seekTo(0, () => api.play())));
+              sonra(() => kutu.classList.add('sp-th-acik'), 900);
+              sonra(bosta, 4400);
+              sonra(() => {
+                if (!kutu.querySelector('.sp-th-kart:hover')) kartiKapat();
+              }, 900 + KART_MS);
+            };
+            bosta();
+            kar();
+            sonra(() => kutu.classList.add('sp-th-hazir'), 500);
+            sonra(tanit, 2500);
+            dongu = setInterval(tanit, DONGU_MS);
+            gorunurluk = () => (document.hidden ? api.pause() : api.play());
+            document.addEventListener('visibilitychange', gorunurluk);
+          });
+        },
+      });
+    };
+    const yukle = () => {
+      if (window.Sketchfab) return baslat();
+      const s = document.createElement('script');
+      s.src = 'https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js';
+      s.onload = baslat;
+      s.onerror = yokEt;
+      document.head.appendChild(s);
+    };
+    // Sayfa tamamen yüklenip tarayıcı boşa çıkınca başla (ilk açılışı yavaşlatmasın)
+    const bosaCikinca = () => (window.requestIdleCallback ? requestIdleCallback(yukle, { timeout: 3000 }) : setTimeout(yukle, 1500));
+    if (document.readyState === 'complete') bosaCikinca();
+    else addEventListener('load', bosaCikinca, { once: true });
+  };
+
+  if (THOTH_MODE) {
+    if (document.body) thothKur();
+    else document.addEventListener('DOMContentLoaded', thothKur, { once: true });
+  }
 
   // Kuyruğu işle, sonraki push'ları doğrudan mount'a yönlendir
   const queued = Array.isArray(window.__spAnaRoots) ? window.__spAnaRoots : [];
