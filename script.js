@@ -35,6 +35,14 @@
    */
   const DEMO_DATA = true;
 
+  /**
+   * Kar modu: true iken siteye yumuşak kar yağar (tıklamaları engellemeyen bir
+   * canvas katmanı) ve içerik bloklarının (header, menü, kartlar, vitrinler)
+   * üst kenarında kar birikintisi oluşur. Sezon bitince false yapın.
+   * "Hareketi azalt" tercihi olan ziyaretçilerde yağış çalışmaz, birikinti kalır.
+   */
+  const SNOW_MODE = true;
+
   /** Bu script'in <script> elemanı (shadow root içinde çalışıyorsa null). */
   const self =
     document.currentScript ??
@@ -143,9 +151,11 @@
       if (mounted.has(root)) return;
       mounted.add(root);
 
+      if (SNOW_MODE) karKokler.add(root);
       const apply = () => {
         ensureStylesheet(root);
         ensureDefaultTab(root);
+        if (SNOW_MODE) karYiginlar();
       };
       apply();
       try {
@@ -917,12 +927,166 @@
   // Çevrimiçi sayıları 15 dakikalık dilim değişince yenilensin
   if (DEMO_DATA) setInterval(kartlarUygula, 60 * 1000);
 
+  /* ------------------------------------------------------------------------
+   * Kar modu (SNOW_MODE)
+   * Yağış: sayfanın üstünde tam ekran, tıklanamaz bir canvas. Taneler üç
+   * derinlikte (uzak = küçük, soluk, yavaş); hepsi yavaşça salınır, rüzgâr
+   * zamanla hafifçe yön değiştirir. Sekme gizlenince durur.
+   * Birikinti: hedef blokların içine eklenen <i class="sp-kar"> (görünüm
+   * style.css'te). Blok başına rastgele desen kayması ve ölçek; sayfa açılışında
+   * birikintiler yavaşça büyür.
+   * ---------------------------------------------------------------------- */
+  const KAR_HEDEF = [
+    // Sayfa
+    '.ui-header > .ui-header__container',
+    '.ui-side-menu-v2 .ui-submenu__items',
+    '.game-card',
+    '.sp-ozel',
+    '.sp-sag',
+    'footer.spf',
+    '.lobby-page :has(> a.ui-link[aria-label] > p.ui-typography + .ui-image-loader-wrapper) > a.ui-link',
+    // CMS bloğu (shadow root): hero ve kategori kartları
+    '.sp-hero',
+    '.sp-kart',
+    '.sp-kat-kart',
+    '.sp-kat-btn',
+  ].join(',');
+
+  /** Birikinti aranacak kökler: sayfa + CMS bloklarının shadow root'ları (mount ekler). */
+  const karKokler = new Set([document]);
+
+  const karYiginlar = () => {
+    // Sayfa açıldıktan sonra çizilen bloklarda (SPA geçişi, slider) büyüme animasyonu yok
+    const anlik = performance.now() > 20000;
+    for (const kok of karKokler) {
+      let hedefler;
+      try {
+        hedefler = kok.querySelectorAll(KAR_HEDEF);
+      } catch {
+        continue;
+      }
+      for (const el of hedefler) {
+        if (el.querySelector(':scope > .sp-kar')) continue;
+        const b = el.getBoundingClientRect();
+        if (b.width < 60) continue; // gizli/çizilmemiş: sonraki turda tekrar denenir
+        if (getComputedStyle(el).position === 'static') el.dataset.spKarKonum = '';
+        const kar = document.createElement('i');
+        kar.className = 'sp-kar';
+        kar.setAttribute('aria-hidden', 'true');
+        const olcek = b.width < 200 ? 0.72 : b.width < 420 ? 0.86 : 1;
+        kar.style.cssText =
+          `--kar-o:${olcek};--kar-g:${(0.85 + Math.random() * 0.4).toFixed(2)};` +
+          `--kar-x:${Math.round(Math.random() * 160)}px;--kar-gecikme:${(Math.random() * 2.5).toFixed(2)}s`;
+        if (anlik) kar.dataset.anlik = '';
+        el.append(kar);
+      }
+    }
+  };
+
+  const karYagis = () => {
+    if (document.getElementById('sp-kar-yagis')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const c = document.createElement('canvas');
+    c.id = 'sp-kar-yagis';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
+    document.body.append(c);
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+
+    // Yumuşak kenarlı tane: bir kez çizilir, her karede ölçeklenerek basılır
+    const tane = document.createElement('canvas');
+    tane.width = tane.height = 64;
+    const tc = tane.getContext('2d');
+    const grad = tc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.3, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.62, 'rgba(232,240,255,0.4)');
+    grad.addColorStop(1, 'rgba(232,240,255,0)');
+    tc.fillStyle = grad;
+    tc.fillRect(0, 0, 64, 64);
+
+    let w = 0;
+    let h = 0;
+    const taneler = [];
+    const yeni = (ustten) => {
+      const d = Math.random() ** 2; // çoğu tane uzakta: derinlik hissi
+      return {
+        x: Math.random() * w,
+        y: ustten ? -12 - Math.random() * 40 : Math.random() * h,
+        r: 1.1 + d * 3.4 + Math.random() * 0.6,
+        hiz: 16 + d * 46 + Math.random() * 10, // px/sn
+        a: 0.3 + d * 0.55,
+        salinim: 6 + Math.random() * 20,
+        frek: 0.35 + Math.random() * 0.8,
+        faz: Math.random() * Math.PI * 2,
+        d,
+      };
+    };
+    const boyutla = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = innerWidth;
+      h = innerHeight;
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const mobil = w < 769;
+      const hedef = Math.round(Math.min(mobil ? 70 : 150, (w * h) / (mobil ? 6000 : 10000)));
+      while (taneler.length < hedef) taneler.push(yeni(false));
+      taneler.length = hedef;
+    };
+    boyutla();
+    let boyutZamanlayici = 0;
+    addEventListener('resize', () => {
+      clearTimeout(boyutZamanlayici);
+      boyutZamanlayici = setTimeout(boyutla, 200);
+    });
+
+    let son = performance.now();
+    let t = 0;
+    let raf = 0;
+    const kare = (simdi) => {
+      const dt = Math.min(0.05, (simdi - son) / 1000);
+      son = simdi;
+      t += dt;
+      const ruzgar = Math.sin(t * 0.11) * 12 + Math.sin(t * 0.047 + 1.3) * 7; // px/sn
+      ctx.clearRect(0, 0, w, h);
+      for (const f of taneler) {
+        f.y += f.hiz * dt;
+        f.x += ruzgar * (0.35 + f.d) * dt;
+        if (f.y - f.r * 2 > h) Object.assign(f, yeni(true));
+        if (f.x < -30) f.x += w + 60;
+        else if (f.x > w + 30) f.x -= w + 60;
+        const x = f.x + Math.sin(t * f.frek + f.faz) * f.salinim;
+        const boy = f.r * 3.2;
+        ctx.globalAlpha = f.a;
+        ctx.drawImage(tane, x - boy / 2, f.y - boy / 2, boy, boy);
+      }
+      raf = requestAnimationFrame(kare);
+    };
+    raf = requestAnimationFrame(kare);
+    document.addEventListener('visibilitychange', () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) {
+        son = performance.now();
+        raf = requestAnimationFrame(kare);
+      }
+    });
+  };
+
+  if (SNOW_MODE) {
+    if (document.body) karYagis();
+    else document.addEventListener('DOMContentLoaded', karYagis, { once: true });
+  }
+
   // React bölümleri geç çizer / SPA geçişlerinde yeniden çizer: değişiklikleri izle
   const vitrinler = () => {
     ozelUygula();
     sagUygula();
     bahisUygula();
     kartlarUygula();
+    if (SNOW_MODE) karYiginlar();
   };
   let vitrinZamanlayici = 0;
   new MutationObserver(() => {
