@@ -885,7 +885,7 @@
   const kartlarUygula = () => {
     const lang = (document.documentElement.lang || 'tr').slice(0, 2).toLowerCase();
     const dilim = Math.floor(Date.now() / CEVRIMICI_ARALIK);
-    for (const kart of document.querySelectorAll('[data-testid="casino-card"]')) {
+    for (const kart of document.querySelectorAll('.game-card')) {
       const a = kart.querySelector(':scope > a[href]');
       if (!a) continue;
       const g = kartOyun(kart);
@@ -902,7 +902,7 @@
 
       // Çevrimiçi sayısı (yalnızca demo)
       if (DEMO_DATA) {
-        const alt = kartOge(kart, 'sp-kart-alt', '<span class="sp-kart-on"><i></i><em>DEMO</em></span>');
+        const alt = kartOge(kart, 'sp-kart-alt', '');
         if (!alt.dataset.tik) {
           alt.dataset.tik = '1';
           alt.addEventListener('click', () => kart.querySelector(':scope > a[href]')?.click());
