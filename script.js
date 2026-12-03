@@ -977,6 +977,8 @@
     // Sayfa
     '.ui-header > .ui-header__container',
     '.ui-side-menu-v2 .ui-submenu__items',
+    // Sol menü üye kartı (giriş sonrası; sınıflar hash'li → yapıdan)
+    '.ui-side-menu-v2 .ui-submenu__menu > div:has(> a.ui-button):has(.progressbar-v2)',
     '.game-card',
     '[data-sp-ayin]',
     '.sp-ozel',
