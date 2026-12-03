@@ -2254,3 +2254,48 @@
 @media (prefers-reduced-motion:reduce){.spf *{transition:none !important}.spf-ag:hover,.spf-sutun>a:hover,.spf-posta:hover,.spf-odeme img:hover{transform:none}}
 @media (max-width:900px){.spf-ust{grid-template-columns:1fr 1fr}.spf-marka{grid-column:1 / -1}.spf-aglar{grid-template-columns:1fr}}
 @media (max-width:560px){.spf{margin-top:24px;border-radius:18px}.spf-ust{padding:28px 20px 22px;gap:26px}.spf-sosyal{margin:0 16px;padding:20px 16px;gap:16px}.spf-sosyal-baslik h3{font-size:26px}.spf-ag-ikon{width:46px;height:46px;border-radius:13px}.spf-ag-ikon svg{width:23px;height:23px}.spf-odeme{margin:0 20px}.spf-sorumlu{margin:0 16px 20px}.spf-yasal{padding:18px 20px 22px}}
+
+/* ==========================================================================
+   Footer altı (platform): lisans mührü + 18+. Üst/alt çizgiler kalksın,
+   mühür okunaklı boyutta görünsün. Platformun sınıfları rastgele olduğu için
+   seçici yapıya bağlı: bizim footer'ımızın kardeşi olan kutu.
+   ========================================================================== */
+footer:has(> p > footer.spf) > div {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  padding: 20px 0 8px !important;
+}
+
+footer:has(> p > footer.spf) > div ul {
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 28px !important;
+}
+
+/* Anjouan mührü satır içi stille 32px'e sabit; görsel 256px, büyütmek güvenli */
+[data-anj-seal-id] > div {
+  max-width: 84px !important;
+  min-width: 84px !important;
+}
+
+[data-anj-seal-id] img {
+  height: auto !important;
+  max-height: none !important;
+}
+
+footer:has(> p > footer.spf) > div .ui-image-loader-wrapper {
+  width: 46px !important;
+  height: 46px !important;
+}
+
+@media (max-width: 560px) {
+  [data-anj-seal-id] > div {
+    max-width: 68px !important;
+    min-width: 68px !important;
+  }
+
+  footer:has(> p > footer.spf) > div .ui-image-loader-wrapper {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
