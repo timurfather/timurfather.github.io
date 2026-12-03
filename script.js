@@ -1153,10 +1153,36 @@
     }
   };
 
+  /**
+   * Hesap sayfaları (/account/...): masaüstünde menü + içerik iki sütunlu bir
+   * grid; sınıflar hash'li. style.css'in seçebilmesi için işaretler:
+   * <html data-sp-hesap>, grid [data-sp-hesap="izgara"], sol panel "menu",
+   * sağ panel "icerik". Ayrı nitelik: data-sp-sayfa giriş/kayıt stillerini açar.
+   */
+  const isaretle = (el, deger) => {
+    if (el && el.dataset.spHesap !== deger) el.dataset.spHesap = deger;
+  };
+  const hesapIsaretle = () => {
+    const kok = document.documentElement;
+    const yol = location.pathname.replace(/^\/[a-z]{2}(-[a-z]{2})?(?=\/)/i, '');
+    const izgara = /^\/account(\/|$)/.test(yol)
+      ? document.querySelector('main.layout__page-container > div:has(> div .ui-submenu__menu)')
+      : null;
+    if (!izgara || izgara.childElementCount < 2) {
+      if ('spHesap' in kok.dataset) delete kok.dataset.spHesap;
+      return;
+    }
+    isaretle(kok, '');
+    isaretle(izgara, 'izgara');
+    isaretle(izgara.firstElementChild, 'menu');
+    isaretle(izgara.lastElementChild, 'icerik');
+  };
+
   // React bölümleri geç çizer / SPA geçişlerinde yeniden çizer: değişiklikleri izle
   const vitrinler = () => {
     bloklariBul();
     sayfaIsaretle();
+    hesapIsaretle();
     ozelUygula();
     sagUygula();
     bahisUygula();

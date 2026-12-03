@@ -3459,3 +3459,388 @@ body:has(.ui-modal-v2) #sp-kar-yagis {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Hesap sayfaları (/account/...) — masaüstü
+   script.js işaretler: <html data-sp-hesap>, grid "izgara", sol "menu",
+   sağ "icerik". Yumuşak lacivert paneller, ince çerçeve; başlık Barlow
+   italik; alanlar giriş/kayıt modalıyla aynı standart. Tema (footer <style>)
+   çoğu bileşene !important verdiği için gereken yerlerde !important var.
+   ========================================================================== */
+
+[data-sp-hesap="izgara"] {
+  --y: #ffd43b;
+  --l: #0b1a4f;
+  --li: #829ce2;
+  --s: #a9b9e8;
+  --cta: linear-gradient(180deg, #ffe474 0%, #fbc51d 100%);
+  --fb: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --panel:
+    radial-gradient(60% 50% at 0% 0%, rgb(255 212 59 / 0.05), transparent 70%),
+    linear-gradient(160deg, #0f1d66 0%, #0b1a4f 100%);
+  --panel-cizgi: inset 0 0 0 1px rgb(130 156 226 / 0.12);
+
+  gap: 20px !important;
+  align-items: start;
+}
+
+/* --- Paneller ------------------------------------------------------------- */
+
+:is([data-sp-hesap="menu"], [data-sp-hesap="icerik"]) {
+  border-radius: 22px !important;
+  background: var(--panel) !important;
+  box-shadow: var(--panel-cizgi), 0 24px 48px -32px rgb(0 0 0 / 0.8) !important;
+}
+
+[data-sp-hesap="menu"] {
+  padding: 12px !important;
+}
+
+[data-sp-hesap="icerik"] {
+  padding: 30px 32px 32px !important;
+  container: sp-hesap / inline-size;
+}
+
+/* --- Menü ----------------------------------------------------------------- */
+
+/* Tema .ui-submenu__menu'ya 300px veriyor: panel içinde taşıyordu */
+[data-sp-hesap="menu"] .ui-submenu__menu {
+  width: auto !important;
+  gap: 0 !important;
+}
+
+/* Gruplar kutu değil; aralarında ince ayırıcı */
+[data-sp-hesap="menu"] .ui-submenu__items {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+[data-sp-hesap="menu"] .ui-submenu__menu > div + div {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(130 156 226 / 0.1);
+}
+
+[data-sp-hesap="menu"] .ui-subitem {
+  border-radius: 14px !important;
+}
+
+/* Akordeon (Doğrulama, Güvenlik) alt öğeleri arasındaki tema çizgileri */
+[data-sp-hesap="menu"] .ui-subitem-accordion .ui-subitem {
+  border-top: 0 !important;
+}
+
+[data-sp-hesap="menu"] .ui-subitem .ui-typography {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+/* --- Başlık + bölüm başlıkları -------------------------------------------- */
+
+/* Sayfa başlığı: ilk satırdaki büyük yazı */
+[data-sp-hesap="icerik"] > :first-child:is(p.ui-typography, div) {
+  margin-bottom: 26px !important;
+}
+
+[data-sp-hesap="icerik"] > p.ui-typography:first-child,
+[data-sp-hesap="icerik"] > div:first-child > p.ui-typography:first-child {
+  position: relative;
+  padding-bottom: 12px;
+  font: italic 900 34px/1 var(--fb) !important;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff !important;
+}
+
+[data-sp-hesap="icerik"] > p.ui-typography:first-child::after,
+[data-sp-hesap="icerik"] > div:first-child > p.ui-typography:first-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--cta);
+  box-shadow: 0 0 12px rgb(255 212 59 / 0.5);
+}
+
+/* Form içi bölüm başlıkları ("Kişisel bilgi", "Adres"…): küçük, aralıklı, sağa uzanan çizgi */
+[data-sp-hesap="icerik"] form > p.ui-typography {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 34px 0 18px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--s) !important;
+}
+
+[data-sp-hesap="icerik"] form > p.ui-typography:first-child {
+  margin-top: 0 !important;
+}
+
+[data-sp-hesap="icerik"] form > p.ui-typography::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(130 156 226 / 0.22), transparent);
+}
+
+/* --- Form düzeni: geniş panelde iki sütun --------------------------------- */
+
+@container sp-hesap (min-width: 560px) {
+  [data-sp-hesap="icerik"] form > div:has(.validation.ui-text-field):not(:has(.switch)):has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 20px !important;
+    row-gap: 0 !important;
+  }
+}
+
+/* Platform alanları ikişerli bloklara koyuyor (Ad+Soyad | Takma ad+Doğum);
+   bloklar açılınca alanlar satır satır akar: Ad | Soyad, Takma ad | Doğum */
+@container sp-hesap (min-width: 560px) {
+  [data-sp-hesap="icerik"] form > div > div:is(:not([class]), [class=""]):has(> div > .validation.ui-text-field) {
+    display: contents;
+  }
+}
+
+/* Alan aralıkları: platformun 24 + 8 px boşluğu yerine sıkı ve düzenli */
+[data-sp-hesap="icerik"] form div:has(> .validation.ui-text-field):not(:has(.switch)) {
+  margin-bottom: 18px !important;
+}
+
+/* --- Alanlar (giriş/kayıt modalıyla aynı) --------------------------------- */
+
+[data-sp-hesap="icerik"] .ui-text-field__label,
+[data-sp-hesap="icerik"] .ui-text-field__label label {
+  margin-bottom: 8px;
+  padding-left: 2px !important;
+  color: var(--s) !important;
+  font: 600 13px/1.2 "Plus Jakarta Sans", Arial, sans-serif !important;
+  letter-spacing: 0.02em !important;
+}
+
+[data-sp-hesap="icerik"] .ui-input {
+  height: auto !important;
+  min-height: 50px !important;
+  padding: 0 16px !important;
+  border: 1.5px solid rgb(130 156 226 / 0.2) !important;
+  border-radius: 14px !important;
+  background: rgb(8 19 60 / 0.7) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03) !important;
+  transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s !important;
+}
+
+[data-sp-hesap="icerik"] .ui-input:hover {
+  border-color: rgb(130 156 226 / 0.4) !important;
+}
+
+[data-sp-hesap="icerik"] .ui-input:focus-within {
+  border-color: var(--y) !important;
+  background: #08133c !important;
+  box-shadow: 0 0 0 4px rgb(255 212 59 / 0.14) !important;
+}
+
+/* Değiştirilemeyen alan: daha sönük, kesik çizgi */
+[data-sp-hesap="icerik"] .ui-input.ui-input_state_disable {
+  border-style: dashed !important;
+  border-color: rgb(130 156 226 / 0.18) !important;
+  background: rgb(8 19 60 / 0.35) !important;
+}
+
+[data-sp-hesap="icerik"] .ui-input.ui-input_state_disable input {
+  color: rgb(169 185 232 / 0.8) !important;
+}
+
+/* Doğrulanmış alan (yeşil tik): temanın parlak yeşil çerçevesi yerine yumuşak */
+[data-sp-hesap="icerik"] .ui-text-field_valid .ui-input:not(:focus-within) {
+  border-color: rgb(18 239 99 / 0.35) !important;
+}
+
+[data-sp-hesap="icerik"] .ui-input:has(input[aria-invalid="true"]) {
+  border-color: #ff9aa2 !important;
+  box-shadow: 0 0 0 4px rgb(255 154 162 / 0.12) !important;
+}
+
+[data-sp-hesap="icerik"] input.ui-input__input {
+  height: 46px !important;
+  color: #fff !important;
+  font: 500 15px "Plus Jakarta Sans", Arial, sans-serif !important;
+}
+
+[data-sp-hesap="icerik"] input::placeholder {
+  color: rgb(130 156 226 / 0.7) !important;
+}
+
+[data-sp-hesap="icerik"] :is(.ui-input_end-adornment, .ui-input_start-adornment) {
+  color: var(--li) !important;
+}
+
+/* Telefon alanı (react-tel-input): aynı görünüm, bayrak ortada */
+[data-sp-hesap="icerik"] .react-tel-input .form-control {
+  width: 100% !important;
+  height: 50px !important;
+  padding-left: 64px !important;
+  border: 1.5px solid rgb(130 156 226 / 0.2) !important;
+  border-radius: 14px !important;
+  background: rgb(8 19 60 / 0.7) !important;
+  color: #fff !important;
+  font: 500 15px "Plus Jakarta Sans", Arial, sans-serif !important;
+  transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s !important;
+}
+
+[data-sp-hesap="icerik"] .react-tel-input .form-control:hover {
+  border-color: rgb(130 156 226 / 0.4) !important;
+}
+
+[data-sp-hesap="icerik"] .react-tel-input .form-control.valid-number:not(:focus) {
+  border-color: rgb(18 239 99 / 0.35) !important;
+}
+
+[data-sp-hesap="icerik"] .react-tel-input .form-control:focus {
+  border-color: var(--y) !important;
+  background: #08133c !important;
+  box-shadow: 0 0 0 4px rgb(255 212 59 / 0.14) !important;
+}
+
+[data-sp-hesap="icerik"] .react-tel-input .flag-dropdown {
+  top: 0 !important;
+  bottom: 0 !important;
+  height: auto !important;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+}
+
+/* --- Butonlar ------------------------------------------------------------- */
+
+/* Kaydet vb.: sağa yaslı altın CTA (tam genişlik değil) */
+[data-sp-hesap="icerik"] form button[type="submit"].ui-button {
+  display: flex;
+  width: auto !important;
+  min-width: 220px;
+  height: 50px !important;
+  margin: 10px 0 0 auto !important;
+  padding: 0 32px !important;
+  font-size: 15px !important;
+  box-shadow: 0 12px 26px -12px rgb(251 197 29 / 0.7) !important;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease) !important;
+}
+
+[data-sp-hesap="icerik"] form button[type="submit"].ui-button:not(:disabled):is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px rgb(251 197 29 / 0.9) !important;
+}
+
+/* --- Sekmeler (Tümü / Para Yatır / Para Çekme) ----------------------------- */
+
+[data-sp-hesap="icerik"] .ui-tabs {
+  height: auto !important;
+  margin-bottom: 8px;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: rgb(8 19 60 / 0.6) !important;
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.14) !important;
+}
+
+[data-sp-hesap="icerik"] .ui-animated-tabs__thumb,
+[data-sp-hesap="icerik"] .ui-tabs > [class*="__thumb"] {
+  background: var(--cta) !important;
+  box-shadow: 0 6px 16px -6px rgb(251 197 29 / 0.7) !important;
+}
+
+[data-sp-hesap="icerik"] .ui-tab-button {
+  height: 38px !important;
+}
+
+[data-sp-hesap="icerik"] .ui-tab-button .ui-typography {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+/* --- Anahtarlar (Bildirim Ayarları) ---------------------------------------- */
+
+/* Her ayar bir satır kartı */
+[data-sp-hesap="icerik"] form > div:has(.switch) {
+  gap: 8px !important;
+}
+
+[data-sp-hesap="icerik"] form > div:has(.switch) > div:has(.switch) {
+  align-items: center;
+  min-height: 54px;
+  padding: 0 16px 0 18px;
+  border-radius: 14px;
+  background: rgb(8 19 60 / 0.4);
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.1);
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+
+[data-sp-hesap="icerik"] form > div:has(.switch) > div:has(.switch):hover {
+  background: rgb(8 19 60 / 0.65);
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.2);
+}
+
+[data-sp-hesap="icerik"] form > div:has(.switch) > div:has(.switch) > .ui-typography {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #fff !important;
+}
+
+/* Gruplar arası ayırıcı yerine boşluk */
+[data-sp-hesap="icerik"] form:has(.switch) > div:not(:has(.switch)) {
+  height: 0 !important;
+  margin: 10px 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+/* Anahtar: biraz daha büyük, kapalıyken lacivert ray, açıkken altın + ışık */
+[data-sp-hesap="icerik"] .ui-switch,
+[data-sp-hesap="icerik"] .ui-switch__input {
+  width: 42px !important;
+  height: 24px !important;
+}
+
+[data-sp-hesap="icerik"] .ui-switch__input {
+  border-radius: 999px !important;
+  background: rgb(130 156 226 / 0.22) !important;
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.2) !important;
+  transition: background-color 0.25s, box-shadow 0.25s !important;
+}
+
+[data-sp-hesap="icerik"] .ui-switch__input:checked {
+  background: var(--cta) !important;
+  box-shadow: 0 0 12px -2px rgb(255 212 59 / 0.6) !important;
+}
+
+[data-sp-hesap="icerik"] .ui-switch__thumb {
+  top: 3px !important;
+  left: 3px !important;
+  width: 18px !important;
+  height: 18px !important;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  transition: transform 0.3s var(--ease) !important;
+}
+
+[data-sp-hesap="icerik"] .ui-switch__input:checked + .ui-switch__thumb {
+  transform: translateX(18px) !important;
+}
+
+/* --- Boş durum ("Burada henüz işlem yok") --------------------------------- */
+
+[data-sp-hesap="icerik"] :has(> .ui-image-loader-wrapper) > .ui-image-loader-wrapper:only-of-type {
+  opacity: 0.35;
+  filter: grayscale(0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sp-hesap="icerik"] :is(.ui-input, .ui-switch__input, .ui-switch__thumb, button.ui-button) {
+    transition: none !important;
+  }
+}

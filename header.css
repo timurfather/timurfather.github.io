@@ -153,17 +153,17 @@
 }
 
 /* --------------------------------------------------------------------------
-   Sol menü: aktif ve hover aynı dilde. Soldan altın gradyan zemin + ortadan
+   Sol menü (+ hesap sayfası menüsü): aktif ve hover aynı dilde. Soldan altın gradyan zemin + ortadan
    açılan ışıltılı altın çubuk; içerik hafifçe sağa kayar, ikon altına döner.
    Aktif öğe daha belirgin (çubuk açık, zemin güçlü, yazı altın).
    -------------------------------------------------------------------------- */
 
-.ui-side-menu-v2 .ui-subitem {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem {
   isolation: isolate;
 }
 
 /* Gradyan zemin */
-.ui-side-menu-v2 .ui-subitem::after {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -177,7 +177,7 @@
 }
 
 /* Soldaki altın çubuk */
-.ui-side-menu-v2 .ui-subitem::before {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem::before {
   content: "";
   position: absolute;
   left: 0;
@@ -192,64 +192,64 @@
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.ui-side-menu-v2 .ui-subitem .ui-subitem__left {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-subitem__left {
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.ui-side-menu-v2 .ui-subitem .ui-subitem__icon,
-.ui-side-menu-v2 .ui-subitem .ui-subitem__arrow {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-subitem__icon,
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-subitem__arrow {
   transition: filter 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.ui-side-menu-v2 .ui-subitem .ui-typography {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-typography {
   transition: color 0.3s ease, text-shadow 0.3s ease !important;
 }
 
 /* Aktif: temanın düz zemini ve kutu gölgeli çubuğu yerine aynı dil, daha güçlü */
-.ui-side-menu-v2 :is(.ui-subitem-active, .ui-subitem.active) {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) :is(.ui-subitem-active, .ui-subitem.active) {
   background: transparent !important;
   box-shadow: none !important;
 }
 
-.ui-side-menu-v2 :is(.ui-subitem-active, .ui-subitem.active)::after {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) :is(.ui-subitem-active, .ui-subitem.active)::after {
   opacity: 1;
   background: linear-gradient(90deg, rgb(255 212 59 / 0.2), rgb(37 64 190 / 0.32) 55%, rgb(13 23 96 / 0.55));
   box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0.2), 0 8px 22px -14px rgb(255 212 59 / 0.5);
 }
 
-.ui-side-menu-v2 :is(.ui-subitem-active, .ui-subitem.active)::before {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) :is(.ui-subitem-active, .ui-subitem.active)::before {
   transform: scaleY(1);
 }
 
-.ui-side-menu-v2 :is(.ui-subitem-active, .ui-subitem.active) .ui-typography {
+:is(.ui-side-menu-v2, [data-sp-hesap="menu"]) :is(.ui-subitem-active, .ui-subitem.active) .ui-typography {
   color: #ffd43b !important;
   text-shadow: 0 0 14px rgb(255 212 59 / 0.3);
 }
 
 @media (hover: hover) {
-  .ui-side-menu-v2 .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) {
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) {
     background: transparent !important;
   }
 
-  .ui-side-menu-v2 .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible)::after {
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible)::after {
     opacity: 1;
   }
 
-  .ui-side-menu-v2 .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible)::before {
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible)::before {
     transform: scaleY(1);
   }
 
-  .ui-side-menu-v2 .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) .ui-subitem__left {
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) .ui-subitem__left {
     transform: translateX(4px);
   }
 
-  .ui-side-menu-v2 .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) .ui-typography {
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) .ui-typography {
     color: #fff !important;
   }
 
   /* İkon + ok → #FFD43B (header ile aynı filtre). Ana Sayfa'nın renkli logosu hariç. */
-  .ui-side-menu-v2 .ui-subitem:not(.ui-subitem-active):not(.active):not([href="/"]):not([href="/en"]):is(:hover, :focus-visible) .ui-subitem__icon,
-  .ui-side-menu-v2 .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) .ui-subitem__arrow {
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem:not(.ui-subitem-active):not(.active):not([href="/"]):not([href="/en"]):is(:hover, :focus-visible) .ui-subitem__icon,
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem:not(.ui-subitem-active):not(.active):is(:hover, :focus-visible) .ui-subitem__arrow {
     filter: brightness(0) invert(70%) sepia(40%) saturate(700%) hue-rotate(2deg) brightness(112%)
       drop-shadow(0 0 6px rgb(255 212 59 / 0.45)) !important;
   }
@@ -261,12 +261,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-side-menu-v2 .ui-subitem::before,
-  .ui-side-menu-v2 .ui-subitem::after,
-  .ui-side-menu-v2 .ui-subitem .ui-subitem__left,
-  .ui-side-menu-v2 .ui-subitem .ui-subitem__icon,
-  .ui-side-menu-v2 .ui-subitem .ui-subitem__arrow,
-  .ui-side-menu-v2 .ui-subitem .ui-typography {
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem::before,
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem::after,
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-subitem__left,
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-subitem__icon,
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-subitem__arrow,
+  :is(.ui-side-menu-v2, [data-sp-hesap="menu"]) .ui-subitem .ui-typography {
     transition: none !important;
   }
 }
