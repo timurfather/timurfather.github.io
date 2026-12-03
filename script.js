@@ -858,7 +858,7 @@
    */
   const CEVRIMICI_ARALIK = 15 * 60 * 1000;
   const demoCevrimici = (ad) => {
-    const taban = 15 + Math.round(585 * Math.pow(ozet(`sp:${ad}`) / 2 ** 32, 1.6));
+    const taban = 8 + Math.round(342 * Math.pow(ozet(`sp:${ad}`) / 2 ** 32, 1.6));
     const dilim = Math.floor(Date.now() / CEVRIMICI_ARALIK);
     const oyna = 0.92 + 0.16 * (ozet(`${ad}#${dilim}`) / 2 ** 32);
     return Math.round(taban * oyna);
