@@ -1972,6 +1972,21 @@
   transition: transform 0.6s var(--ease), filter 0.35s var(--ease);
 }
 
+/* Platformun alt ikon satırı (sağlayıcı ikonu + bilgi butonu) görselin
+   yazılarını kapatmasın: fareli cihazlarda yalnızca hover'da görünür */
+@media (hover: hover) {
+  [data-sp-kart] .ui-game-card-media-overlay-v3_alignment-bottom {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+
+  [data-sp-kart]:hover .ui-game-card-media-overlay-v3_alignment-bottom {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Parlama: hover'da görselin üstünden çapraz geçer */
 [data-sp-kart] .ui-game-card-media-v3::after {
   content: "";
