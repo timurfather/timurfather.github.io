@@ -270,3 +270,223 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Mobil alt menü (tabbar) — yüzen cam panel
+   CMS footer'ındaki tema stili bunu !important ile biçimliyor; buradaki
+   ".tabbar .ui-tabbar-v2 …" öneki daha özgül olduğu için yükleme sırasından
+   bağımsız kazanır.
+   ========================================================================== */
+@media (max-width: 768px) {
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-menu {
+    --tb-zemin-ust: rgb(16 30 104 / 0.94);
+    --tb-zemin-alt: rgb(8 18 60 / 0.97);
+    --tb-halka: #0f1d66;
+    --tb-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    position: relative !important;
+    isolation: isolate;
+    width: auto !important;
+    margin: 0 10px calc(10px + env(safe-area-inset-bottom)) !important;
+    padding: 6px 4px !important;
+    border-radius: 24px !important;
+    background:
+      radial-gradient(60% 120% at 50% 0%, rgb(255 212 59 / 0.1), transparent 70%),
+      linear-gradient(180deg, var(--tb-zemin-ust), var(--tb-zemin-alt)) !important;
+    box-shadow:
+      0 18px 40px -14px rgb(0 0 0 / 0.85),
+      0 2px 0 rgb(255 255 255 / 0.04) inset !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  /* Altın gradyan kenar (kartlarımızdaki gibi) */
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-menu::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgb(130 156 226 / 0.22), rgb(255 212 59 / 0.55) 50%, rgb(130 156 226 / 0.22));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item {
+    position: relative;
+    height: 56px !important;
+    gap: 5px !important;
+    padding: 6px 2px 4px !important;
+    color: var(--sp-sis, #a9b9e8) !important;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.25s var(--tb-ease), color 0.25s;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:active {
+    transform: scale(0.92);
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:focus-visible {
+    outline: 2px solid var(--sp-lapis-isik, #829ce2);
+    outline-offset: -2px;
+    border-radius: 14px !important;
+  }
+
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item .ui-tabbar-v2-item__icon {
+    position: relative;
+    z-index: 1;
+    transition: transform 0.35s var(--tb-ease);
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:not(.active, :nth-child(3)) .ui-tabbar-v2-item__icon img {
+    opacity: 0.78;
+    transition: opacity 0.25s;
+  }
+
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item .ui-typography {
+    position: relative;
+    z-index: 1;
+    font: 700 10.5px/1.1 var(--sp-font-govde, "Plus Jakarta Sans", Arial, sans-serif) !important;
+    letter-spacing: 0.01em;
+  }
+
+  /* Aktif sekme: ikonun arkasında altın kapsül + üst kenarda ışık çizgisi */
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item.active:not(:nth-child(3)) {
+    color: var(--sp-gunes, #ffd43b) !important;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item.active:not(:nth-child(3))::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 46px;
+    height: 30px;
+    translate: -50% 0;
+    border-radius: 12px;
+    background: radial-gradient(80% 90% at 50% 100%, rgb(255 212 59 / 0.22), rgb(255 212 59 / 0.08));
+    box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0.32);
+    animation: sp-tb-kapsul 0.35s var(--tb-ease) both;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item.active:not(:nth-child(3))::after {
+    content: "";
+    position: absolute;
+    /* Panel üst boşluğu (6px) + orta butonun fazladan yüksekliği (8px):
+       çizgi panelin üst kenarına otursun. */
+    top: -12px;
+    left: 50%;
+    width: 22px;
+    height: 3px;
+    translate: -50% 0;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, #ffe474, #fbc51d);
+    box-shadow: 0 0 12px rgb(255 212 59 / 0.8);
+  }
+
+  /* Orta buton: yükseltilmiş altın daire */
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3) {
+    height: 64px !important;
+    color: #fff !important;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3)::before {
+    top: -24px;
+    width: 58px;
+    height: 58px;
+    margin-left: -29px;
+    background:
+      radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.65), transparent 42%),
+      linear-gradient(180deg, #ffe474 0%, #fbc51d 100%) !important;
+    box-shadow:
+      0 0 0 5px var(--tb-halka),
+      0 0 0 6px rgb(255 212 59 / 0.35),
+      0 14px 26px -8px rgb(251 197 29 / 0.65),
+      inset 0 -4px 0 rgb(180 120 0 / 0.25) !important;
+    transition: transform 0.35s var(--tb-ease), box-shadow 0.35s;
+  }
+  /* Orta butonun etrafında yavaş nabız gibi atan hale */
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3)::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    top: -30px;
+    left: 50%;
+    width: 70px;
+    height: 70px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 212 59 / 0.35), transparent 65%);
+    animation: sp-tb-hale 2.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3) .ui-tabbar-v2-item__icon {
+    transform: translateY(-24px) scale(1.2) !important;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3) .ui-typography {
+    margin-top: 2px;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3).active .ui-typography {
+    color: var(--sp-gunes, #ffd43b) !important;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3):active::before {
+    transform: scale(0.94);
+  }
+
+  /* Destek → canlı destek ikonu (kulaklıklı temsilci + "çevrimiçi" noktası).
+     Platformun <img>'i gizlenir; ikon maskeyle çizilir, rengi yazıyla aynı. */
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:has(img:is([alt="Destek"], [alt="Support"])) .ui-tabbar-v2-item__icon > * {
+    opacity: 0 !important;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:has(img:is([alt="Destek"], [alt="Support"])) .ui-tabbar-v2-item__icon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #e6ecff;
+    opacity: 0.78;
+    -webkit-mask: var(--tb-destek) center / 24px 24px no-repeat;
+    mask: var(--tb-destek) center / 24px 24px no-repeat;
+    transition: opacity 0.25s;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:has(img:is([alt="Destek"], [alt="Support"])).active .ui-tabbar-v2-item__icon::before {
+    background: var(--sp-gunes, #ffd43b);
+    opacity: 1;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:has(img:is([alt="Destek"], [alt="Support"])) .ui-tabbar-v2-item__icon::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3ddc84;
+    box-shadow: 0 0 0 2px var(--tb-halka), 0 0 8px rgb(61 220 132 / 0.8);
+    animation: sp-tb-canli 2s ease-in-out infinite;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-menu {
+    --tb-destek: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14v-2a8 8 0 0 1 16 0v2'/%3E%3Cpath d='M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2z'/%3E%3Cpath d='M20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z'/%3E%3Cpath d='M18 18v.5a3.5 3.5 0 0 1-3.5 3.5H12'/%3E%3C/svg%3E");
+  }
+
+  @keyframes sp-tb-canli {
+    0%, 100% { box-shadow: 0 0 0 2px var(--tb-halka), 0 0 4px rgb(61 220 132 / 0.5); }
+    50% { box-shadow: 0 0 0 2px var(--tb-halka), 0 0 12px rgb(61 220 132 / 1); }
+  }
+  @keyframes sp-tb-kapsul {
+    from { opacity: 0; scale: 0.6; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes sp-tb-hale {
+    0%, 100% { opacity: 0.45; scale: 0.9; }
+    50% { opacity: 1; scale: 1.08; }
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item,
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item .ui-tabbar-v2-item__icon,
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3)::before {
+    transition: none;
+  }
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item::before,
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item:nth-child(3)::after,
+  .tabbar .ui-tabbar-v2 .ui-tabbar-v2-item .ui-tabbar-v2-item__icon::after {
+    animation: none;
+  }
+}
