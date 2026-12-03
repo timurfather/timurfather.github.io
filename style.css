@@ -1931,3 +1931,218 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Oyun kartları (script.js kartlarUygula): görsel tam oturur, hover'da ad +
+   sağlayıcı görselin altında belirir, altın çerçeve; DEMO_DATA açıkken
+   kartın altında çevrimiçi sayısı ("DEMO" etiketiyle)
+   ========================================================================== */
+[data-sp-kart-kap],
+[data-sp-kart] {
+  aspect-ratio: auto !important;
+  height: auto !important;
+}
+
+[data-sp-kart] {
+  --y: #ffd43b;
+  --li: #829ce2;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative;
+  transition: transform 0.35s var(--ease);
+}
+
+[data-sp-kart] > a,
+[data-sp-kart] .ui-game-card-v3 {
+  display: block !important;
+  height: auto !important;
+}
+
+/* Görsel kendi oranında (290x342): kırpma yok */
+[data-sp-kart] .ui-game-card-media-v3 {
+  position: relative;
+  aspect-ratio: 290 / 342 !important;
+  height: auto !important;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgb(130 156 226 / 0.16), 0 10px 22px -14px rgb(0 0 0 / 0.8);
+  transition: box-shadow 0.35s var(--ease);
+}
+
+[data-sp-kart] .ui-game-card-media-v3 > .ui-image-loader-wrapper img {
+  transition: transform 0.6s var(--ease), filter 0.35s var(--ease);
+}
+
+/* Parlama: hover'da görselin üstünden çapraz geçer */
+[data-sp-kart] .ui-game-card-media-v3::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 236 170 / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+
+/* Hover adı: görselin alt kısmında, platformun ikon satırının üstünde */
+.sp-kart-ad {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  aspect-ratio: 290 / 342;
+  padding: 0 10px 34px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, transparent 38%, rgb(6 12 40 / 0.55) 62%, rgb(6 12 40 / 0.94) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+
+.sp-kart-ad b,
+.sp-kart-ad span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform: translateY(8px);
+  transition: transform 0.4s var(--ease);
+}
+
+.sp-kart-ad b {
+  color: #fff;
+  font: 700 13px/1.25 "Plus Jakarta Sans", Arial, sans-serif;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+}
+
+.sp-kart-ad span {
+  color: var(--y);
+  font: 600 10px/1.2 "Plus Jakarta Sans", Arial, sans-serif;
+  letter-spacing: 0.08em;
+  transition-delay: 0.04s;
+}
+
+.sp-kart-ad span[hidden] {
+  display: none;
+}
+
+/* Çevrimiçi satırı (yalnızca DEMO_DATA) */
+.sp-kart-alt {
+  padding: 8px 2px 2px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.sp-kart-on {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #c9f7d9;
+  font: 600 11px/1.2 "Plus Jakarta Sans", Arial, sans-serif;
+  white-space: nowrap;
+}
+
+/* Yeşil nabız noktası */
+.sp-kart-on::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #12ef63;
+  box-shadow: 0 0 0 0 rgb(18 239 99 / 0.6);
+  animation: sp-kart-nabiz 2.4s ease-out infinite;
+}
+
+@keyframes sp-kart-nabiz {
+  0% { box-shadow: 0 0 0 0 rgb(18 239 99 / 0.6); }
+  70%, 100% { box-shadow: 0 0 0 5px rgb(18 239 99 / 0); }
+}
+
+.sp-kart-on i {
+  min-width: 0;
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+
+/* DEMO etiketi hiç kırpılmaz */
+.sp-kart-on em {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgb(255 122 26 / 0.18);
+  color: #ffb27a;
+  font: italic 800 9px/1 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: 0.1em;
+}
+
+/* Hover (yalnızca fareli cihazlar) */
+@media (hover: hover) {
+  [data-sp-kart]:hover {
+    transform: translateY(-4px);
+  }
+
+  [data-sp-kart]:hover .ui-game-card-media-v3 {
+    box-shadow: 0 0 0 1.5px rgb(255 212 59 / 0.85), 0 16px 30px -12px rgb(255 212 59 / 0.38);
+  }
+
+  [data-sp-kart]:hover .ui-game-card-media-v3 > .ui-image-loader-wrapper img {
+    transform: scale(1.07);
+    filter: saturate(1.12) brightness(1.05);
+  }
+
+  [data-sp-kart]:hover .ui-game-card-media-v3::after {
+    transform: translateX(120%);
+    transition: transform 0.8s var(--ease);
+  }
+
+  [data-sp-kart]:hover .sp-kart-ad {
+    opacity: 1;
+  }
+
+  [data-sp-kart]:hover .sp-kart-ad b,
+  [data-sp-kart]:hover .sp-kart-ad span {
+    transform: none;
+  }
+}
+
+/* Dokunmatik cihazlarda hover yok: ad katmanı hiç görünmez */
+@media (hover: none) {
+  .sp-kart-ad {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .sp-kart-alt {
+    padding-top: 7px;
+  }
+
+  .sp-kart-on {
+    gap: 4px;
+    font-size: 9.5px;
+  }
+
+  .sp-kart-on em {
+    padding: 2px 3px;
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sp-kart],
+  [data-sp-kart] *,
+  [data-sp-kart] .ui-game-card-media-v3::after {
+    transition: none !important;
+  }
+
+  .sp-kart-on::before {
+    animation: none !important;
+  }
+}

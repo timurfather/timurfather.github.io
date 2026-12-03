@@ -827,11 +827,102 @@
     }
   };
 
+  /* ------------------------------------------------------------------ */
+  /* Oyun kartları: altta oyun adı + sağlayıcı şeridi (platform verisinden) */
+  /* ------------------------------------------------------------------ */
+
+  /** Kartın React verisinden oyun nesnesini okur (salt okunur). */
+  const kartOyun = (kart) => {
+    try {
+      const k = Object.keys(kart).find((x) => x.startsWith('__reactFiber$'));
+      let f = k && kart[k];
+      for (let i = 0; i < 5 && f; i++, f = f.return) {
+        const g = f.memoizedProps?.game;
+        if (g && g.name) return g;
+      }
+    } catch {}
+    return null;
+  };
+
+  /** Metinden sabit 32-bit sayı (FNV-1a). */
+  const ozet = (s) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+    return h >>> 0;
+  };
+
+  /**
+   * Demo çevrimiçi sayısı (yalnızca DEMO_DATA açıkken, metinde "(DEMO)" ile).
+   * Oyun adından türetilir: aynı oyun her yerde ve her yenilemede aynı sayıyı
+   * gösterir; 15 dakikada bir en fazla ±%8 oynar.
+   */
+  const CEVRIMICI_ARALIK = 15 * 60 * 1000;
+  const demoCevrimici = (ad) => {
+    const taban = 60 + Math.round(2200 * Math.pow(ozet(`sp:${ad}`) / 2 ** 32, 1.6));
+    const dilim = Math.floor(Date.now() / CEVRIMICI_ARALIK);
+    const oyna = 0.92 + 0.16 * (ozet(`${ad}#${dilim}`) / 2 ** 32);
+    return Math.round(taban * oyna);
+  };
+
+  /** Kartın içine bir kez eklenen öğe (tıklama alttaki bağlantıya gider). */
+  const kartOge = (kart, sinif, html) => {
+    let e = kart.querySelector(`:scope > .${sinif}`);
+    if (!e) {
+      e = document.createElement('div');
+      e.className = sinif;
+      e.setAttribute('aria-hidden', 'true'); // ad zaten bağlantının aria-label'ında
+      e.innerHTML = html;
+      kart.appendChild(e);
+    }
+    return e;
+  };
+
+  /**
+   * Oyun kartları: hover'da görselin altında ad + sağlayıcı; DEMO_DATA açıkken
+   * kartın altında çevrimiçi sayısı ("DEMO" etiketiyle). React aynı kartı başka
+   * bir oyunla yeniden kullanırsa (slider) içerik güncellenir.
+   */
+  const kartlarUygula = () => {
+    const lang = (document.documentElement.lang || 'tr').slice(0, 2).toLowerCase();
+    const dilim = Math.floor(Date.now() / CEVRIMICI_ARALIK);
+    for (const kart of document.querySelectorAll('[data-testid="casino-card"]')) {
+      const a = kart.querySelector(':scope > a[href]');
+      if (!a) continue;
+      const g = kartOyun(kart);
+      const ad = g?.name || a.getAttribute('aria-label') || '';
+      const saglayici = g?.displayOperator || '';
+      const imza = `${ad}|${saglayici}|${DEMO_DATA ? dilim : ''}|${lang}`;
+      if (kart.dataset.spKart === imza) continue;
+
+      // Hover adı (görselin üstünde; tıklamayı engellemez)
+      const ust = kartOge(kart, 'sp-kart-ad', '<b></b><span></span>');
+      ust.firstChild.textContent = ad;
+      ust.lastChild.textContent = saglayici.toLocaleUpperCase('en-US'); // tr'de "İ" olmasın
+      ust.lastChild.hidden = !saglayici;
+
+      // Çevrimiçi sayısı (yalnızca demo)
+      if (DEMO_DATA) {
+        const alt = kartOge(kart, 'sp-kart-alt', '<span class="sp-kart-on"><i></i><em>DEMO</em></span>');
+        if (!alt.dataset.tik) {
+          alt.dataset.tik = '1';
+          alt.addEventListener('click', () => kart.querySelector(':scope > a[href]')?.click());
+        }
+        const sayi = demoCevrimici(ad).toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US');
+        alt.querySelector('i').textContent = lang === 'tr' ? `${sayi} çevrimiçi` : `${sayi} online`;
+      }
+      kart.dataset.spKart = imza;
+      kart.parentElement.dataset.spKartKap = '';
+    }
+  };
+  // Çevrimiçi sayıları 15 dakikalık dilim değişince yenilensin
+  if (DEMO_DATA) setInterval(kartlarUygula, 60 * 1000);
+
   // React bölümleri geç çizer / SPA geçişlerinde yeniden çizer: değişiklikleri izle
   const vitrinler = () => {
     ozelUygula();
     sagUygula();
     bahisUygula();
+    kartlarUygula();
   };
   let vitrinZamanlayici = 0;
   new MutationObserver(() => {
