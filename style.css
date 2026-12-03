@@ -885,6 +885,18 @@
     margin-top: 12px;
   }
 
+  /* Mobilde kategoriler slider'ın üstünde: ikisi CMS bloğunda kardeş,
+     ebeveyni sütun yapıp kategoriyi öne al. */
+  :has(> .sp-ana + .sp-kat) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :has(> .sp-ana + .sp-kat) > .sp-kat {
+    order: -1;
+    margin: 0 0 16px;
+  }
+
   .sp-kat-kol {
     gap: 12px;
   }
