@@ -1134,8 +1134,26 @@
     }
   };
 
+  /**
+   * CMS bloklarının shadow root'larını kendimiz bulup bağlarız; blokların Custom
+   * JS alanında yükleyici olmasa da (yalnızca footer yüklese de) hero / kategori
+   * blokları stilini alır. CMS kökleri #shadow-html-app-styles ile işaretli;
+   * başka bir bileşenin shadow root'una CSS sızdırmayız.
+   */
+  const bakilanKonaklar = new WeakSet();
+  const bloklariBul = () => {
+    for (const el of document.body?.querySelectorAll('*') ?? []) {
+      const sr = el.shadowRoot;
+      if (!sr || bakilanKonaklar.has(el)) continue;
+      if (!sr.getElementById('shadow-html-app-styles')) continue;
+      bakilanKonaklar.add(el);
+      mount(sr);
+    }
+  };
+
   // React bölümleri geç çizer / SPA geçişlerinde yeniden çizer: değişiklikleri izle
   const vitrinler = () => {
+    bloklariBul();
     sayfaIsaretle();
     ozelUygula();
     sagUygula();
@@ -1154,6 +1172,7 @@
   const queued = Array.isArray(window.__spAnaRoots) ? window.__spAnaRoots : [];
   window.__spAnaRoots = { push: (...roots) => roots.forEach(mount) };
 
-  if (queued.length) queued.forEach(mount);
-  else mount(document);
+  queued.forEach(mount);
+  // Sayfanın kendisi (header, lobi, footer widget'ları) her zaman; mount aynı kökü iki kez işlemez
+  mount(document);
 })();
