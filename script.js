@@ -854,6 +854,37 @@
     return null;
   };
 
+  /**
+   * "Ayın Oyunları" bannerındaki küçük kapaklar da .game-card; bunlara kart
+   * süslemesi (hover adı, çevrimiçi, kar) uygulanmaz, banner kendi stilini alır.
+   * React bileşen adıyla tanınır; ad değişirse satır içi degrade zemin yedek.
+   */
+  const ayinBanner = (kart) => {
+    try {
+      const k = Object.keys(kart).find((x) => x.startsWith('__reactFiber$'));
+      let f = k && kart[k];
+      for (let i = 0; i < 14 && f; i++, f = f.return) {
+        const ad = typeof f.type === 'function' || typeof f.type === 'object' ? f.type?.displayName || f.type?.name || '' : '';
+        if (/GameOfMonth/i.test(ad)) {
+          return kart.closest('[style*="gradient"]') || kart.parentElement?.parentElement?.parentElement || null;
+        }
+      }
+    } catch {}
+    return kart.closest('[data-slider-track] [style*="linear-gradient"]:has(> * > * > .game-card)');
+  };
+
+  /** Banner kapağını işaretler, daha önce eklenmiş süslemeleri geri alır. */
+  const ayinHazirla = (kart, banner) => {
+    kart.dataset.spAyinKart = '';
+    banner.dataset.spAyin = '';
+    banner.parentElement.dataset.spAyinKap = '';
+    if ('spKart' in kart.dataset) {
+      delete kart.dataset.spKart;
+      delete kart.parentElement.dataset.spKartKap;
+    }
+    kart.querySelectorAll(':scope > .sp-kart-ad, :scope > .sp-kart-alt, :scope > .sp-kar').forEach((e) => e.remove());
+  };
+
   /** Metinden sabit 32-bit sayı (FNV-1a). */
   const ozet = (s) => {
     let h = 0x811c9dc5;
@@ -896,8 +927,14 @@
     const lang = (document.documentElement.lang || 'tr').slice(0, 2).toLowerCase();
     const dilim = Math.floor(Date.now() / CEVRIMICI_ARALIK);
     for (const kart of document.querySelectorAll('.game-card')) {
+      if ('spAyinKart' in kart.dataset) continue;
       const a = kart.querySelector(':scope > a[href]');
       if (!a) continue;
+      const banner = ayinBanner(kart);
+      if (banner) {
+        ayinHazirla(kart, banner);
+        continue;
+      }
       const g = kartOyun(kart);
       const ad = g?.name || a.getAttribute('aria-label') || '';
       const saglayici = g?.displayOperator || '';
@@ -941,6 +978,7 @@
     '.ui-header > .ui-header__container',
     '.ui-side-menu-v2 .ui-submenu__items',
     '.game-card',
+    '[data-sp-ayin]',
     '.sp-ozel',
     '.sp-sag',
     'footer.spf',
@@ -966,7 +1004,7 @@
         continue;
       }
       for (const el of hedefler) {
-        if (el.querySelector(':scope > .sp-kar')) continue;
+        if ('spAyinKart' in el.dataset || el.querySelector(':scope > .sp-kar')) continue;
         const b = el.getBoundingClientRect();
         if (b.width < 60) continue; // gizli/çizilmemiş: sonraki turda tekrar denenir
         if (getComputedStyle(el).position === 'static') el.dataset.spKarKonum = '';
