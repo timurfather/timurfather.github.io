@@ -902,7 +902,7 @@
 
       // Çevrimiçi sayısı (yalnızca demo)
       if (DEMO_DATA) {
-        const alt = kartOge(kart, 'sp-kart-alt', '');
+        const alt = kartOge(kart, 'sp-kart-alt', '<span class="sp-kart-on"><i></i><em>sr</em></span>');
         if (!alt.dataset.tik) {
           alt.dataset.tik = '1';
           alt.addEventListener('click', () => kart.querySelector(':scope > a[href]')?.click());
