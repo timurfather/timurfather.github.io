@@ -171,6 +171,49 @@
     }
   };
 
+  /**
+   * Kasa (Para Yatır / Para Çek) kapalı (closed) bir shadow root içinde: içi
+   * dışarıdan ne seçilebiliyor ne de erişilebiliyor. Kök oluşturulurken
+   * yakalanır ve diğer kökler gibi bağlanır (style.css içine eklenir; stiller
+   * style.css'te .cash-shadow-mount altında). Kök mode'u değiştirilmez.
+   *
+   * Zamanlama: kasa kodu script.js'ten önce çalışabilir. Bu yüzden asıl kanca
+   * footer'daki yükleyicide (erken) kurulur ve kapalı kökleri
+   * window.__spKapali kuyruğuna atar; burada kuyruk işlenir. Footer kancası
+   * yoksa aynı kanca burada kurulur (SPA geçişlerinde yine yakalar).
+   */
+  try {
+    const kasaMi = (el) => el.isConnected && !!el.closest('[class~="@container/cash_main"]');
+    const kapaliIsle = (host, kok) => {
+      let deneme = 0;
+      const dene = () => {
+        if (kasaMi(host)) mount(kok);
+        else if (++deneme < 20) requestAnimationFrame(dene);
+      };
+      dene();
+    };
+    const kuyruk = Array.isArray(window.__spKapali) ? window.__spKapali : [];
+    window.__spKapali = { push: (...ciftler) => ciftler.forEach(([h, k]) => kapaliIsle(h, k)) };
+    kuyruk.forEach(([h, k]) => kapaliIsle(h, k));
+
+    if (!Element.prototype.attachShadow.__sp) {
+      const asilAttach = Element.prototype.attachShadow;
+      const sarili = function (secenek) {
+        const kok = asilAttach.call(this, secenek);
+        try {
+          if (secenek?.mode === 'closed') window.__spKapali.push([this, kok]);
+        } catch {
+          // Yakalama başarısız olsa da platformun kendi akışı etkilenmez
+        }
+        return kok;
+      };
+      sarili.__sp = true;
+      Element.prototype.attachShadow = sarili;
+    }
+  } catch (err) {
+    console.warn('[spinra] kasa köprüsü kurulamadı:', err);
+  }
+
   // Header sayfanın kendi DOM'unda: header.css her zaman window.document'e
   try {
     ensureStylesheet(document, HEADER_LINK_ID, headerCssUrl);
