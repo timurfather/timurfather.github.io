@@ -2846,3 +2846,371 @@ footer:has(> p > footer.spf) > div .ui-image-loader-wrapper {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Giriş / kayıt modalları – yeni tasarım dili
+   Masaüstünde modal (.login-page / .registration-page-v2); mobilde ayrı
+   sayfa (/login, /registration) – script.js <html data-sp-sayfa> ile işaretler.
+   Lacivert cam kutu + altından maviye ince çerçeve, yuvarlatılmış görsel,
+   italik Barlow başlık, altın odaklı alanlar, altın CTA. CMS temasındaki
+   kurallar çok özgül (id içeren :has) olduğundan seçicilere :not(#sp-m)
+   eklenerek ağırlık artırıldı.
+   ========================================================================== */
+
+.ui-modal-v2:has(.login-page, .registration-page-v2) {
+  background: rgb(3 8 28 / 0.72) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+}
+
+/* Modal açıkken kar yağışı geri planda kalsın */
+body:has(.ui-modal-v2) #sp-kar-yagis {
+  opacity: 0.3;
+}
+
+#sp-kar-yagis {
+  transition: opacity 0.4s;
+}
+
+.ui-modal-v2__box:has(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden !important;
+  border-radius: 28px !important;
+  background:
+    radial-gradient(70% 55% at 88% 0%, rgb(255 212 59 / 0.13), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgb(130 156 226 / 0.12), transparent 70%),
+    linear-gradient(160deg, #0d1760 0%, #08133c 100%) !important;
+  box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.85) !important;
+  animation: sp-modal-gir 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.ui-modal-v2__box:has(.login-page, .registration-page-v2)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgb(255 212 59 / 0.55), rgb(130 156 226 / 0.16) 35%, rgb(130 156 226 / 0.08) 70%, rgb(255 212 59 / 0.3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+@keyframes sp-modal-gir {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+:is(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) {
+  background: transparent !important;
+  color: #fff !important;
+}
+
+/* --- Görsel: yuvarlak köşe, ince altın çizgi, altta lacivert geçiş ------- */
+:is(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) > :first-child {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 0 0 1px rgb(255 212 59 / 0.32),
+    0 26px 50px -26px rgb(0 0 0 / 0.85) !important;
+}
+
+:is(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) > :first-child img {
+  object-fit: cover !important;
+}
+
+:is(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) > :first-child::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1;
+  background:
+    linear-gradient(0deg, rgb(8 19 60 / 0.85), transparent 45%),
+    radial-gradient(120% 70% at 50% 0%, rgb(255 212 59 / 0.12), transparent 60%) !important;
+  pointer-events: none;
+}
+
+/* --- Başlık --------------------------------------------------------------- */
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form p.ui-typography_size_xl {
+  margin: 0 !important;
+  color: #fff !important;
+  font: italic 900 36px/0.95 "Barlow Condensed", "Arial Narrow", sans-serif !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase;
+}
+
+/* Girişte başlığın altında kısa altın çizgi (kayıtta adım çubukları var) */
+.login-page:not(#sp-m):not(#sp-m) form p.ui-typography_size_xl::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ffe474, #fbc51d);
+  box-shadow: 0 0 14px rgb(255 212 59 / 0.5);
+}
+
+/* Kayıt adım çubukları: tamamlanan/aktif adım altın (ek sınıfı olanlar) */
+:is(.registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form div:has(> div:empty + div:empty) {
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+
+:is(.registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form div:has(> div:empty + div:empty) > div:empty {
+  height: 5px !important;
+  border-radius: 5px !important;
+  background: rgb(130 156 226 / 0.2) !important;
+}
+
+:is(.registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form div:has(> div:empty + div:empty) > div:empty[class*=" "] {
+  background: linear-gradient(90deg, #ffe474, #fbc51d) !important;
+  box-shadow: 0 0 12px rgb(255 212 59 / 0.45);
+}
+
+/* --- Alanlar --------------------------------------------------------------- */
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-text-field__label,
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-text-field__label label {
+  color: #a9b9e8 !important;
+  font: 600 13px/1.2 "Plus Jakarta Sans", Arial, sans-serif !important;
+  letter-spacing: 0.02em !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-input {
+  height: auto !important;
+  min-height: 52px !important;
+  padding: 0 16px !important;
+  border: 1.5px solid rgb(130 156 226 / 0.22) !important;
+  border-radius: 14px !important;
+  background: rgb(8 19 60 / 0.85) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03) !important;
+  transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-input:hover {
+  border-color: rgb(130 156 226 / 0.42) !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-input:focus-within {
+  border-color: #ffd43b !important;
+  background: #08133c !important;
+  box-shadow: 0 0 0 4px rgb(255 212 59 / 0.14) !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-input:has(input[aria-invalid="true"]) {
+  border-color: #ff9aa2 !important;
+  box-shadow: 0 0 0 4px rgb(255 154 162 / 0.12) !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form input.ui-input__input {
+  height: 48px !important;
+  color: #fff !important;
+  font: 500 15px "Plus Jakarta Sans", Arial, sans-serif !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form input::placeholder {
+  color: rgb(130 156 226 / 0.75) !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-input_end-adornment {
+  color: #829ce2 !important;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form .ui-input_end-adornment:hover {
+  color: #ffd43b !important;
+}
+
+/* --- Onay kutuları ------------------------------------------------------ */
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .ui-checkbox__input {
+  border: 1.5px solid rgb(130 156 226 / 0.4) !important;
+  border-radius: 7px !important;
+  background: rgb(8 19 60 / 0.85) !important;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .ui-checkbox__input:hover {
+  border-color: #ffd43b !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .ui-checkbox__input:checked {
+  border-color: transparent !important;
+  background: linear-gradient(180deg, #ffe474, #fbc51d) !important;
+  box-shadow: 0 0 12px rgb(255 212 59 / 0.45);
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .ui-checkbox__input:checked ~ .ui-checkbox__icon {
+  color: #0b1a4f !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .validated-checkbox__description,
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .validated-checkbox__description p {
+  color: #c9d4f5 !important;
+  font-size: 13.5px !important;
+  line-height: 1.4 !important;
+}
+
+/* --- CTA ------------------------------------------------------------------- */
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form button[type="submit"] {
+  height: 54px !important;
+  min-height: 54px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background:
+    radial-gradient(80% 120% at 30% 0%, rgb(255 255 255 / 0.45), transparent 60%),
+    linear-gradient(180deg, #ffe474 0%, #fbc51d 100%) !important;
+  color: #0b1a4f !important;
+  font: 800 17px "Plus Jakarta Sans", Arial, sans-serif !important;
+  letter-spacing: 0.01em !important;
+  box-shadow:
+    inset 0 -2px 0 rgb(11 26 79 / 0.12),
+    0 16px 30px -14px rgb(251 197 29 / 0.75) !important;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s, filter 0.25s, opacity 0.25s !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form button[type="submit"]:not(:disabled):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 -2px 0 rgb(11 26 79 / 0.12),
+    0 22px 36px -14px rgb(251 197 29 / 0.85) !important;
+}
+
+/* Form dolmadan: altın çerçeveli saydam buton (soluk altın çamurlu duruyor) */
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form button[type="submit"]:disabled {
+  background: linear-gradient(180deg, rgb(255 228 116 / 0.16), rgb(251 197 29 / 0.08)) !important;
+  color: rgb(255 228 116 / 0.8) !important;
+  box-shadow: inset 0 0 0 1.5px rgb(255 212 59 / 0.4) !important;
+  cursor: not-allowed;
+}
+
+/* --- Bağlantılar ve yardımcı metinler ------------------------------------ */
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form a {
+  color: #ffd43b !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  text-underline-offset: 3px;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form a:hover {
+  text-decoration: underline !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) form p:has(> a) {
+  color: #a9b9e8 !important;
+}
+
+/* reCAPTCHA notu: küçük ve sakin */
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .login-form__field-holder p,
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .login-form__field-holder a {
+  color: rgb(169 185 232 / 0.7) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+}
+
+:is(.login-page, .registration-page-v2, [data-sp-sayfa] body:not(:has(.ui-modal-v2))):not(#sp-m):not(#sp-m) .login-form__field-holder a {
+  color: rgb(255 212 59 / 0.85) !important;
+}
+
+/* --- Kapat butonu: yuvarlak cam, hover'da altın ------------------------ */
+:is(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) button.ui-action-button_kind-transparent {
+  display: grid !important;
+  place-items: center;
+  width: 40px !important;
+  height: 40px !important;
+  margin: -8px -8px 0 0 !important;
+  border-radius: 50% !important;
+  background: rgb(130 156 226 / 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.2) !important;
+  color: #fff !important;
+  transition: background-color 0.25s, color 0.25s, transform 0.25s !important;
+}
+
+:is(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) button.ui-action-button_kind-transparent:hover {
+  background: #ffd43b !important;
+  color: #0b1a4f !important;
+  transform: rotate(90deg);
+}
+
+/* Kayıt formu sabit yükseklikte: alanlar biraz daha alçak, başlık küçük */
+.registration-page-v2:not(#sp-m):not(#sp-m):not(#sp-m) form .ui-input {
+  min-height: 44px !important;
+}
+
+.registration-page-v2:not(#sp-m):not(#sp-m):not(#sp-m) form input.ui-input__input {
+  height: 40px !important;
+}
+
+.registration-page-v2:not(#sp-m):not(#sp-m):not(#sp-m) form p.ui-typography_size_xl {
+  font-size: 29px !important;
+}
+
+.registration-page-v2:not(#sp-m):not(#sp-m):not(#sp-m) form button[type="submit"] {
+  height: 50px !important;
+  min-height: 50px !important;
+}
+
+/* --- Mobil: /login ve /registration ayrı sayfa ---------------------------- */
+[data-sp-sayfa] body:not(:has(.ui-modal-v2)) {
+  background:
+    radial-gradient(90% 40% at 90% 0%, rgb(255 212 59 / 0.12), transparent 65%),
+    linear-gradient(180deg, #0d1760 0%, #08133c 55%) fixed !important;
+  color: #fff;
+}
+
+[data-sp-sayfa] body:not(:has(.ui-modal-v2)) header:has(button.ui-action-button_kind-transparent) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-sp-sayfa] body:not(:has(.ui-modal-v2)) header:has(button.ui-action-button_kind-transparent) .ui-typography_size_xl {
+  color: #fff !important;
+  font: italic 900 26px/1 "Barlow Condensed", "Arial Narrow", sans-serif !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase;
+}
+
+[data-sp-sayfa] body:not(:has(.ui-modal-v2)) header button.ui-action-button_kind-transparent {
+  margin: -4px 0 0 -16px !important; /* 24px'lik yuvadan sola taşsın, ekran kenarına değil */
+  display: grid !important;
+  place-items: center;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background: rgb(130 156 226 / 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.2) !important;
+  color: #fff !important;
+}
+
+/* Bant görsel: yuvarlak köşe, ince altın çizgi, altta lacivert geçiş */
+[data-sp-sayfa] body:not(:has(.ui-modal-v2)) form .ui-image-loader-wrapper:not(.ui-input *) {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 0 0 1px rgb(255 212 59 / 0.32),
+    0 20px 40px -24px rgb(0 0 0 / 0.85) !important;
+}
+
+[data-sp-sayfa] body:not(:has(.ui-modal-v2)) form .ui-image-loader-wrapper:not(.ui-input *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(8 19 60 / 0.55), transparent 55%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-modal-v2__box:has(.login-page, .registration-page-v2):not(#sp-m):not(#sp-m) {
+    animation: none;
+  }
+}

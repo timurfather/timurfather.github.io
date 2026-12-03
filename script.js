@@ -1118,8 +1118,25 @@
     else document.addEventListener('DOMContentLoaded', karYagis, { once: true });
   }
 
+  /**
+   * Mobilde giriş/kayıt modal değil ayrı sayfa (/login, /registration); bu
+   * sayfalarda ayırt edici sınıf yok. <html data-sp-sayfa="giris|kayit">
+   * işareti style.css'teki giriş/kayıt stillerini bu sayfalara da uygular.
+   */
+  const sayfaIsaretle = () => {
+    const yol = location.pathname.replace(/^\/[a-z]{2}(-[a-z]{2})?(?=\/)/i, '');
+    const tur = /^\/login(\/|$)/.test(yol) ? 'giris' : /^\/registration(\/|$)/.test(yol) ? 'kayit' : '';
+    const kok = document.documentElement;
+    if (tur) {
+      if (kok.dataset.spSayfa !== tur) kok.dataset.spSayfa = tur;
+    } else if ('spSayfa' in kok.dataset) {
+      delete kok.dataset.spSayfa;
+    }
+  };
+
   // React bölümleri geç çizer / SPA geçişlerinde yeniden çizer: değişiklikleri izle
   const vitrinler = () => {
+    sayfaIsaretle();
     ozelUygula();
     sagUygula();
     bahisUygula();
