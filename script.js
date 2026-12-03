@@ -858,7 +858,7 @@
    */
   const CEVRIMICI_ARALIK = 15 * 60 * 1000;
   const demoCevrimici = (ad) => {
-    const taban = 60 + Math.round(2200 * Math.pow(ozet(`sp:${ad}`) / 2 ** 32, 1.6));
+    const taban = 15 + Math.round(585 * Math.pow(ozet(`sp:${ad}`) / 2 ** 32, 1.6));
     const dilim = Math.floor(Date.now() / CEVRIMICI_ARALIK);
     const oyna = 0.92 + 0.16 * (ozet(`${ad}#${dilim}`) / 2 ** 32);
     return Math.round(taban * oyna);
@@ -902,7 +902,7 @@
 
       // Çevrimiçi sayısı (yalnızca demo)
       if (DEMO_DATA) {
-        const alt = kartOge(kart, 'sp-kart-alt', '<span class="sp-kart-on"><i></i><em>sr</em></span>');
+        const alt = kartOge(kart, 'sp-kart-alt', '<span class="sp-kart-on"><i></i><em>DEMO</em></span>');
         if (!alt.dataset.tik) {
           alt.dataset.tik = '1';
           alt.addEventListener('click', () => kart.querySelector(':scope > a[href]')?.click());
