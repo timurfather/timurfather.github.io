@@ -579,33 +579,65 @@
 
   const demoKullanici = () => `@${sec(DEMO_AD)}${sec(DEMO_EK)}#${100000 + Math.floor(Math.random() * 900000)}`;
 
-  /** Büyük bahisler (200–1000): ara sıra gelir, art arda iki tane gelmez. */
-  const BUYUK_BAHIS = [200, 200, 250, 300, 500, 500, 750, 1000];
+  /** Para birimleri ve ağırlıkları: çoğunluk TRY. İkonlar sitenin /static/icons/currencies/{kod}.svg dosyaları. */
+  const DEMO_PARA = [
+    ['TRY', 60],
+    ['USDT', 12],
+    ['EUR', 10],
+    ['USD', 8],
+    ['TRX', 4],
+    ['BTC', 3],
+    ['ETH', 2],
+    ['LTC', 1],
+  ];
+  /** Tutar kademeleri: küçük, düşük, orta, yüksek, çok yüksek, büyük. Son kademe "büyük bahis". */
+  const KADEME_AGIRLIK = [24, 30, 22, 12, 5, 7];
+  const BUYUK = KADEME_AGIRLIK.length - 1;
+  const FIAT_TUTAR = [
+    [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8],
+    [1, 1.2, 1.5, 2, 2.4, 2.5, 3, 4],
+    [5, 6, 7.5, 8, 10, 12, 15],
+    [20, 25, 30, 40, 50, 60, 75],
+    [100, 120, 150],
+    [200, 200, 250, 300, 500, 500, 750, 1000],
+  ];
+  const TRY_TUTAR = [
+    [2.5, 3, 4, 5, 6, 8],
+    [10, 15, 20, 25, 30, 40, 50],
+    [75, 100, 150, 200, 250, 300],
+    [500, 750, 1000, 1500, 2000, 2500],
+    [4000, 5000, 6000, 7500],
+    [10000, 10000, 15000, 20000, 25000, 50000],
+  ];
+  /** Kripto: 1 EUR'luk karşılık ve gösterilen ondalık; tutar fiat kademesinden çevrilir (yuvarlak durmaz, gerçekçi). */
+  const KRIPTO = { BTC: [0.0000111, 8], ETH: [0.00033, 6], LTC: [0.0125, 4], TRX: [4, 2] };
   const BUYUK_ARA = 6; // iki büyük bahis arasında en az bu kadar satır
   let buyuktenBeri = BUYUK_ARA;
 
-  /** Bahis tutarı: çoğu küçük ve "yamuk", arada orta, ~%7 büyük */
+  /** Bahis: {tutar, para, ondalik, buyuk}. Büyük bahis ~%5, art arda iki tane gelmez. */
   const demoBahis = () => {
-    const buyukOlabilir = buyuktenBeri >= BUYUK_ARA;
-    const bet = agirlikli([
-      [() => sec([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]), 24],
-      [() => sec([1, 1.2, 1.5, 2, 2.4, 2.5, 3, 4]), 30],
-      [() => sec([5, 6, 7.5, 8, 10, 12, 15]), 22],
-      [() => sec([20, 25, 30, 40, 50, 60, 75]), 12],
-      [() => sec([100, 120, 150]), 5],
-      [() => (buyukOlabilir ? sec(BUYUK_BAHIS) : sec([20, 25, 50])), 7],
-    ])();
-    buyuktenBeri = bet >= 200 ? 0 : buyuktenBeri + 1;
-    return bet;
+    const para = agirlikli(DEMO_PARA);
+    let kademe = agirlikli(KADEME_AGIRLIK.map((w, i) => [i, w]));
+    if (kademe === BUYUK && buyuktenBeri < BUYUK_ARA) kademe = 3;
+    buyuktenBeri = kademe === BUYUK ? 0 : buyuktenBeri + 1;
+
+    const buyuk = kademe === BUYUK;
+    if (para === 'TRY') return { tutar: sec(TRY_TUTAR[kademe]), para, ondalik: 2, buyuk };
+    if (KRIPTO[para]) {
+      const [oran, ondalik] = KRIPTO[para];
+      const tutar = +(sec(FIAT_TUTAR[kademe]) * oran * aralik(0.9, 1.1)).toFixed(ondalik);
+      return { tutar, para, ondalik, buyuk };
+    }
+    return { tutar: sec(FIAT_TUTAR[kademe]), para, ondalik: 2, buyuk };
   };
 
   /**
    * Çarpan: ~2/3 kazanç. Büyük bahislerde çarpan ılımlı tutulur (en fazla ~x15),
    * böylece kazanç tutarları dengeli kalır.
    */
-  const demoCarpan = (bet) =>
+  const demoCarpan = (buyuk) =>
     +agirlikli(
-      bet >= 200
+      buyuk
         ? [
             [() => 0, 30],
             [() => aralik(0.3, 0.95), 14],
@@ -654,14 +686,21 @@
     if (oyuncu) oyuncu.textContent = demoKullanici();
 
     const bet = demoBahis();
-    const kat = demoCarpan(bet);
+    const kat = demoCarpan(bet.buyuk);
     const katP = ps.find((p) => KAT_RE.test(p.textContent.trim()));
     if (katP) katP.textContent = `x${kat}`;
     const tutarlar = k.querySelectorAll('span > span.ui-typography');
-    if (tutarlar.length > 1) tutarlar[0].textContent = bet.toFixed(2);
+    for (const t of tutarlar) {
+      const ikon = t.parentElement.querySelector('img');
+      if (ikon) {
+        ikon.alt = bet.para;
+        ikon.src = `/static/icons/currencies/${bet.para.toLowerCase()}.svg`;
+      }
+    }
+    if (tutarlar.length > 1) tutarlar[0].textContent = bet.tutar.toFixed(bet.ondalik);
     const kazanc = tutarlar[tutarlar.length - 1];
     if (kazanc) {
-      kazanc.textContent = (bet * kat).toFixed(2);
+      kazanc.textContent = (bet.tutar * kat).toFixed(bet.ondalik);
       kazanc.className = kazanc.className.replace(
         /ui-typography_kind_[\w-]+/,
         kat > 0 ? 'ui-typography_kind_success-500' : 'ui-typography_kind_primary-1-600',
