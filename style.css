@@ -4608,3 +4608,403 @@ body .statuses[class] .sp-vip .sp-vip-not::before {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Yılbaşı takvimi (/yilbasi-takvimi) — ana sayfa kategori kartı dili
+   Kutular .sp-kat-kart gibi: lacivert zemin + altın ışık, altın→mavi ince
+   çerçeve, sağ üstte altın ikon, sol altta Barlow italik gün, sağ altta
+   yuvarlak buton. Bugünün kutusu Slot kartı gibi altın "vurgu" kartı.
+   ========================================================================== */
+
+/* Üst bölüm: büyük kategori kartı gibi, altında çam ağaçları ve karlı zemin */
+.sp-yb .sp-yb-hero {
+  --sp-yb-agac: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200'%3E%3Cpath fill='%23071552' d='M60 0 95 58H80l30 52H90l30 62H0l30-62H10l30-52H25Z'/%3E%3Cpath fill='%23dfe8ff' fill-opacity='.18' d='M60 0 72 21 60 16 48 21ZM40 58h40l-6 7-14-4-14 4ZM30 110h60l-8 8-22-5-22 5Z'/%3E%3Crect x='52' y='172' width='16' height='28' fill='%23050f3a'/%3E%3Cg fill='%23FFD43B'%3E%3Ccircle cx='48' cy='44' r='2.6'/%3E%3Ccircle cx='70' cy='52' r='2.6'/%3E%3Ccircle cx='38' cy='92' r='2.6'/%3E%3Ccircle cx='62' cy='98' r='2.6'/%3E%3Ccircle cx='84' cy='90' r='2.6'/%3E%3Ccircle cx='26' cy='150' r='2.6'/%3E%3Ccircle cx='54' cy='156' r='2.6'/%3E%3Ccircle cx='80' cy='150' r='2.6'/%3E%3Ccircle cx='100' cy='160' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+  isolation: isolate;
+  padding: 52px 28px 60px;
+  border-radius: 18px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath fill='%23dfe8ff' fill-opacity='.1' d='M0 60 Q150 20 300 50 T600 45 T900 52 T1200 40 V90 H0Z'/%3E%3Cpath fill='%2308133c' d='M0 72 Q200 44 420 66 T820 62 T1200 58 V90 H0Z'/%3E%3C/svg%3E") bottom / 100% 64px no-repeat,
+    var(--sp-yb-agac) left 3% bottom 16px / 130px auto no-repeat,
+    var(--sp-yb-agac) left 11% bottom 20px / 84px auto no-repeat,
+    var(--sp-yb-agac) right 3% bottom 16px / 130px auto no-repeat,
+    var(--sp-yb-agac) right 11% bottom 20px / 84px auto no-repeat,
+    radial-gradient(85% 75% at 25% 20%, rgb(255 212 59 / 0.14), transparent 65%),
+    linear-gradient(160deg, #0d1760 0%, #08133c 100%);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.75);
+}
+/* Kategori kartındaki ince altın→mavi çerçeve */
+.sp-yb .sp-yb-hero::before,
+.sp-yb .sp-yb-bar::before,
+.sp-yb .sp-yb-kural::before,
+.sp-yb .sp-yb-k::before,
+.sp-yb .sp-yb-odul-kutu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgb(255 212 59 / 0.5), rgb(130 156 226 / 0.14) 35%, rgb(130 156 226 / 0.08) 70%, rgb(255 212 59 / 0.3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 1;
+  pointer-events: none;
+}
+/* Başlığın arkasında altın hale (büyük kategori kartı gibi) */
+.sp-yb .sp-yb-hero::after {
+  top: -60px;
+  bottom: auto;
+  left: 50%;
+  z-index: -1;
+  width: 520px;
+  height: 420px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 212 59 / 0.2), transparent 65%);
+}
+.sp-yb .sp-yb-hero h1 { text-shadow: 0 4px 24px rgb(0 0 0 / 0.35); }
+.sp-yb .sp-yb-hero p { position: relative; color: var(--s); }
+
+/* Bugünün kutusu şeridi ve kurallar: kategori butonu zemini */
+.sp-yb .sp-yb-bar,
+.sp-yb .sp-yb-kural {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 18px;
+  background:
+    radial-gradient(85% 75% at 25% 20%, rgb(255 212 59 / 0.1), transparent 65%),
+    linear-gradient(160deg, #0d1760 0%, #08133c 100%);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.75);
+}
+.sp-yb .sp-yb-bar h2 { font: 800 17px/1.2 var(--fg); color: #fff; }
+.sp-yb .sp-yb-sayac b {
+  min-width: 42px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: rgb(130 156 226 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.2);
+  color: var(--y);
+  font: 900 italic 22px/1 var(--fb);
+  text-align: center;
+}
+
+/* Izgara: sade çerçeveli panel, kutular sık (5px) */
+.sp-yb .sp-yb-izgara {
+  position: relative;
+  grid-auto-rows: minmax(124px, auto);
+  gap: 5px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(8 19 60 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.22);
+}
+.sp-yb .sp-yb-izgara::before,
+.sp-yb .sp-yb-izgara::after { content: none; }
+
+
+/* --- Kutu = kategori kartı, her biri kendi renginde soluk ışıma -------- */
+/* Işık paleti (R G B): sırayla mor, mavi, turkuaz, yeşil, altın, gül,
+   kırmızı, camgöbeği, eflatun, turuncu; 10 kutuda bir tekrar eder */
+.sp-yb .sp-yb-k { --isik: 155 92 255; }
+.sp-yb .sp-yb-k:nth-child(10n + 2) { --isik: 61 123 255; }
+.sp-yb .sp-yb-k:nth-child(10n + 3) { --isik: 34 195 201; }
+.sp-yb .sp-yb-k:nth-child(10n + 4) { --isik: 47 208 138; }
+.sp-yb .sp-yb-k:nth-child(10n + 5) { --isik: 255 196 59; }
+.sp-yb .sp-yb-k:nth-child(10n + 6) { --isik: 255 92 138; }
+.sp-yb .sp-yb-k:nth-child(10n + 7) { --isik: 255 77 77; }
+.sp-yb .sp-yb-k:nth-child(10n + 8) { --isik: 72 182 255; }
+.sp-yb .sp-yb-k:nth-child(10n + 9) { --isik: 211 92 255; }
+.sp-yb .sp-yb-k:nth-child(10n + 10) { --isik: 255 138 61; }
+
+.sp-yb .sp-yb-k {
+  justify-content: flex-end;
+  min-height: 124px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background:
+    radial-gradient(90% 85% at 85% 12%, rgb(var(--isik) / 0.24), transparent 62%),
+    radial-gradient(80% 70% at 8% 100%, rgb(var(--isik) / 0.1), transparent 70%),
+    #0c1a5a;
+  box-shadow: inset 0 0 0 1px rgb(var(--isik) / 0.16);
+  filter: none;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+}
+.sp-yb .sp-yb-k:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px rgb(var(--isik) / 0.4), 0 0 28px -10px rgb(var(--isik) / 0.5);
+}
+/* Flat: kartlardaki altın→mavi çerçeve kutularda yok (ince renkli kenar yeterli) */
+.sp-yb .sp-yb-k::before { content: none; }
+/* Kurdele/desen yok: kategori kartı sade */
+.sp-yb .sp-yb-k.kurdele::after { content: none; }
+
+.sp-yb .sp-yb-ay {
+  position: relative;
+  z-index: 1;
+  color: var(--s);
+  font: 800 11px/1 var(--fg);
+  letter-spacing: 0.14em;
+  opacity: 1;
+}
+.sp-yb .sp-yb-no {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  font: italic 900 44px/0.92 var(--fb);
+  letter-spacing: 0.01em;
+  text-shadow: 0 4px 24px rgb(0 0 0 / 0.35);
+}
+.sp-yb .sp-yb-etiket {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  max-width: calc(100% - 52px);
+  color: var(--s);
+  font: 600 12px/1.25 var(--fg);
+}
+
+/* Altın ikon sağ üstte, gölgeli; üzerine gelince döner */
+.sp-yb .sp-yb-ikon {
+  top: 14px;
+  right: 14px;
+  bottom: auto;
+  width: 56px;
+  max-width: none;
+  height: 56px;
+  opacity: 1;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45)) drop-shadow(0 0 12px rgb(255 212 59 / 0.2));
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sp-yb .sp-yb-k:hover .sp-yb-ikon { transform: rotate(-6deg) scale(1.06); }
+.sp-yb .sp-yb-k.genis .sp-yb-ikon { width: 72px; height: 72px; right: 22px; }
+
+/* Kilit: sol üst köşede küçük yuvarlak rozet (küçük kutularda sayıya sıkışmasın) */
+.sp-yb .sp-yb-kilit {
+  top: 12px;
+  right: auto;
+  left: 12px;
+  bottom: auto;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgb(130 156 226 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.2);
+  opacity: 0.85;
+}
+/* Bugünün kutusunda ikon küçük: rakam ve "Kutuyu aç" ile çakışmasın */
+.sp-yb .sp-yb-k.bugun .sp-yb-ikon { top: 12px; right: 12px; width: 40px; height: 40px; }
+
+/* --- Özel günler: büyük kategori kartı gibi -------------------------- */
+.sp-yb .sp-yb-k[data-g="24"],
+.sp-yb .sp-yb-k[data-g="25"] { grid-column: span 2; grid-row: span 2; }
+.sp-yb .sp-yb-k[data-g="30"] { grid-column: span 2; }
+.sp-yb .sp-yb-k[data-g="31"] { grid-column: 1 / -1; min-height: 168px; }
+
+.sp-yb .sp-yb-k.buyuk .sp-yb-no,
+.sp-yb .sp-yb-k[data-g="31"] .sp-yb-no { font-size: 64px; }
+/* İkon üstte ortada, arkasında altın hale */
+.sp-yb .sp-yb-k.buyuk .sp-yb-ikon {
+  top: 26px;
+  right: auto;
+  left: 50%;
+  width: 128px;
+  height: 128px;
+  translate: -50% 0;
+}
+.sp-yb .sp-yb-k[data-g="31"] .sp-yb-ikon { top: 50%; right: 9%; width: 112px; height: 112px; translate: 0 -50%; }
+.sp-yb .sp-yb-k.buyuk::after,
+.sp-yb .sp-yb-k[data-g="31"]::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  z-index: -1;
+  width: 300px;
+  height: 300px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--isik) / 0.3), transparent 65%);
+  pointer-events: none;
+}
+.sp-yb .sp-yb-k[data-g="31"]::after { top: 50%; left: auto; right: 0; translate: 0 -50%; }
+.sp-yb .sp-yb-k.buyuk .sp-yb-etiket,
+.sp-yb .sp-yb-k[data-g="31"] .sp-yb-etiket {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(8 19 60 / 0.65);
+  box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0.35);
+  color: var(--y);
+  font: 800 10px/1 var(--fg);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* --- Durumlar --------------------------------------------------------- */
+.sp-yb .sp-yb-k.kilitli { filter: none; }
+.sp-yb .sp-yb-k.gecti { opacity: 0.45; filter: grayscale(0.6); }
+.sp-yb .sp-yb-k.gecti:hover { transform: none; box-shadow: inset 0 0 0 1px rgb(var(--isik) / 0.16); }
+
+/* Bugün: Slot kartı gibi altın vurgu kartı, lacivert yazı */
+.sp-yb .sp-yb-k.bugun {
+  background:
+    radial-gradient(80% 90% at 20% 15%, rgb(255 255 255 / 0.45), transparent 60%),
+    linear-gradient(180deg, #ffe474 0%, #fbc51d 100%);
+  color: #0b1a4f;
+  box-shadow: 0 0 30px -12px rgb(251 197 29 / 0.6);
+  animation: none;
+}
+.sp-yb .sp-yb-k.bugun::before { opacity: 0; }
+.sp-yb .sp-yb-k.bugun:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 36px -10px rgb(251 197 29 / 0.75);
+}
+.sp-yb .sp-yb-k.bugun .sp-yb-ay { color: rgb(11 26 79 / 0.65); }
+.sp-yb .sp-yb-k.bugun .sp-yb-no { text-shadow: none; }
+/* Altın ikon altın zeminde kaybolmasın: laciverte boya */
+.sp-yb .sp-yb-k.bugun .sp-yb-ikon {
+  filter: brightness(0) saturate(100%) invert(9%) sepia(46%) saturate(4700%) hue-rotate(228deg) brightness(82%) drop-shadow(0 8px 10px rgb(11 26 79 / 0.25));
+}
+.sp-yb .sp-yb-k.bugun .sp-yb-etiket {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #0b1a4f;
+  color: var(--y);
+  font: 800 12px/1 var(--fg);
+  white-space: nowrap;
+}
+
+/* --- Ödül penceresi: kategori kartı zemini, altın hale içinde ikon ---- */
+.sp-yb .sp-yb-odul {
+  background: rgb(3 8 30 / 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.sp-yb .sp-yb-odul-kutu {
+  isolation: isolate;
+  width: min(100%, 420px);
+  padding: 34px 26px 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgb(255 212 59 / 0.2), transparent 70%),
+    linear-gradient(160deg, #0d1760 0%, #08133c 100%);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9), 0 0 60px -20px rgb(255 212 59 / 0.35);
+}
+/* Üst kenarda ince altın ışık çizgisi */
+.sp-yb .sp-yb-odul-kutu::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe474, transparent);
+  pointer-events: none;
+}
+/* İkon: altın halkalı, ışıyan daire */
+.sp-yb .sp-yb-odul-ikon {
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  margin: 0 auto 16px;
+  padding: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 212 59 / 0.22), rgb(255 212 59 / 0.04) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0.35), 0 0 0 8px rgb(255 212 59 / 0.05), 0 0 44px -6px rgb(255 212 59 / 0.45);
+  filter: drop-shadow(0 10px 16px rgb(0 0 0 / 0.4));
+}
+.sp-yb .sp-yb-odul-ikon svg { width: 100%; height: 100%; }
+/* Gün: rozet */
+.sp-yb .sp-yb-odul-gun {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(8 19 60 / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(255 212 59 / 0.35);
+  color: var(--y);
+  font: 800 11px/1 var(--fg);
+  letter-spacing: 0.14em;
+}
+.sp-yb .sp-yb-odul h3 {
+  margin: 14px 0 8px !important;
+  font: italic 900 52px/0.92 var(--fb) !important;
+  text-shadow: 0 0 30px rgb(255 212 59 / 0.35);
+}
+.sp-yb .sp-yb-odul p { font: 500 15px/1.45 var(--fg); }
+/* Koşul: bilgi kutusu */
+.sp-yb .sp-yb-odul .sp-yb-kosul {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgb(130 156 226 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.18);
+  color: var(--s);
+  font: 500 13px/1.45 var(--fg);
+}
+/* Buton: tam genişlik altın CTA */
+.sp-yb .sp-yb-btn {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe474 0%, #fbc51d 100%);
+  color: #0b1a4f !important;
+  font: 800 16px/1 var(--fg);
+  box-shadow: 0 10px 28px -8px rgb(251 197 29 / 0.6);
+  transition: transform 0.2s, filter 0.2s;
+}
+.sp-yb .sp-yb-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+/* Kapat: kategori kartındaki yuvarlak buton dili */
+.sp-yb .sp-yb-x {
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: rgb(130 156 226 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(130 156 226 / 0.25);
+  color: var(--s);
+  font: 400 20px/1 Arial, sans-serif;
+  transition: background-color 0.2s, color 0.2s;
+}
+.sp-yb .sp-yb-x:hover { background: var(--y); color: #0b1a4f; }
+.sp-yb .sp-yb-konfeti { border-radius: inherit; }
+
+/* --- Mobil ------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .sp-yb .sp-yb-hero {
+    padding: 40px 18px 54px;
+    background-size: 100% 48px, 84px auto, 0 0, 84px auto, 0 0, auto, auto;
+  }
+  .sp-yb .sp-yb-izgara { gap: 5px; grid-auto-flow: row dense; }
+  .sp-yb .sp-yb-k[data-g="30"] { grid-column: span 1; }
+}
+@media (max-width: 520px) {
+  .sp-yb .sp-yb-hero { background-size: 100% 40px, 60px auto, 0 0, 60px auto, 0 0, auto, auto; }
+  .sp-yb .sp-yb-izgara { gap: 4px; padding: 5px; border-radius: 12px; grid-auto-rows: minmax(104px, auto); }
+  .sp-yb .sp-yb-k { min-height: 104px; padding: 10px; border-radius: 5px; }
+  .sp-yb .sp-yb-no { font-size: 34px; }
+  .sp-yb .sp-yb-ikon { top: 10px; right: 10px; width: 38px; height: 38px; }
+  .sp-yb .sp-yb-kilit { top: 10px; left: 10px; width: 24px; height: 24px; padding: 6px; }
+  .sp-yb .sp-yb-k[data-g="24"],
+  .sp-yb .sp-yb-k[data-g="25"] { grid-column: 1 / -1; grid-row: span 1; min-height: 150px; }
+  .sp-yb .sp-yb-k.buyuk .sp-yb-ikon { top: 50%; left: auto; right: 18px; width: 96px; height: 96px; translate: 0 -50%; }
+  .sp-yb .sp-yb-k.buyuk .sp-yb-no,
+  .sp-yb .sp-yb-k[data-g="31"] .sp-yb-no { font-size: 50px; }
+  .sp-yb .sp-yb-k.bugun .sp-yb-etiket { padding: 6px 9px; font-size: 11px; }
+  .sp-yb .sp-yb-odul-kutu { padding: 30px 18px 18px; }
+  .sp-yb .sp-yb-odul-ikon { width: 96px; height: 96px; padding: 22px; }
+  .sp-yb .sp-yb-odul h3 { font-size: 42px !important; }
+}

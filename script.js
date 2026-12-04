@@ -1033,6 +1033,12 @@
     '.sp-kart',
     '.sp-kat-kart',
     '.sp-kat-btn',
+    // CMS bloğu: yılbaşı takvimi (/yilbasi-takvimi)
+    '.sp-yb-hero',
+    '.sp-yb-bar',
+    '.sp-yb-izgara',
+    '.sp-yb-k',
+    '.sp-yb-kural',
   ].join(',');
 
   /** Birikinti aranacak kökler: sayfa + CMS bloklarının shadow root'ları (mount ekler). */
