@@ -2593,7 +2593,9 @@ footer:has(> p > footer.spf) > div .ui-image-loader-wrapper {
   display: block;
   height: calc(24px * var(--kar-o, 1));
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='k' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='24'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23f5f8ff'/%3E%3Cstop offset='1' stop-color='%23c9d7f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23k)' d='M0 7C18 4 34 3 52 5.5S84 8.5 104 6 140 2.5 162 4.5 196 8 214 6.5 232 6 240 7V12.5C226 13.5 214 12 198 12.8S166 13.8 150 12.6 118 11.8 100 12.9 66 13.6 48 12.5 14 12 0 12.5Z'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 410 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='k' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='24'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23f5f8ff'/%3E%3Cstop offset='1' stop-color='%23c9d7f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23k)' d='M52 11C55 11 57 12 58 15 59 19 60 21.5 63 21.5S67 19 67 16 69 11 72 11ZM174 11C177 11 178 12.5 179 14.5 180 17 181.5 17.5 183 17.5S186 16 186 14 187.5 11 190 11ZM288 11C292 11 294 12.5 295 15.5 296 19.5 298 23 302 23S307.5 20 308 16.5 310 11 314 11ZM368 11C370 11 371 12 371.5 13.5 372 15 373 15.5 374 15.5S376 14.5 376 13 377 11 379 11Z'/%3E%3C/svg%3E");
+  /* Resim değişkende: bir CMS "… i" kuralı background'u ezerse geri yüklenebilsin (promosyon kartları) */
+  --sp-kar-resim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='k' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='24'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23f5f8ff'/%3E%3Cstop offset='1' stop-color='%23c9d7f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23k)' d='M0 7C18 4 34 3 52 5.5S84 8.5 104 6 140 2.5 162 4.5 196 8 214 6.5 232 6 240 7V12.5C226 13.5 214 12 198 12.8S166 13.8 150 12.6 118 11.8 100 12.9 66 13.6 48 12.5 14 12 0 12.5Z'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 410 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='k' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='24'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23f5f8ff'/%3E%3Cstop offset='1' stop-color='%23c9d7f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23k)' d='M52 11C55 11 57 12 58 15 59 19 60 21.5 63 21.5S67 19 67 16 69 11 72 11ZM174 11C177 11 178 12.5 179 14.5 180 17 181.5 17.5 183 17.5S186 16 186 14 187.5 11 190 11ZM288 11C292 11 294 12.5 295 15.5 296 19.5 298 23 302 23S307.5 20 308 16.5 310 11 314 11ZM368 11C370 11 371 12 371.5 13.5 372 15 373 15.5 374 15.5S376 14.5 376 13 377 11 379 11Z'/%3E%3C/svg%3E");
+  background-image: var(--sp-kar-resim);
   background-repeat: repeat-x;
   background-position: var(--kar-x, 0) 0, calc(var(--kar-x, 0px) * -1.7) 0;
   background-size: calc(240px * var(--kar-o, 1) * var(--kar-g, 1)) 100%, calc(410px * var(--kar-o, 1) * var(--kar-g, 1)) 100%;
@@ -5364,11 +5366,29 @@ body .statuses[class] .sp-vip .sp-vip-not::before {
 }
 .promotions .sp-promo .sp-bk-izgara .sp-bk:hover img { transform: translateY(-3px) scale(1.05); }
 /* Buton: altın degrade, hafif parıltı */
-.promotions .sp-promo .sp-bk-izgara .sp-bk i {
+.promotions .sp-promo .sp-bk-izgara .sp-bk i:not(.sp-kar) {
   border-radius: 999px;
   background: linear-gradient(180deg, #ffe474 0%, #fbc51d 100%);
   box-shadow: 0 8px 18px -10px rgb(251 197 29 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.45);
   font-weight: 700;
+}
+
+/* Kar birikintisi: CMS'in ".sp-bk i" kuralı (sarı buton) karı bozmasın */
+.promotions .sp-promo .sp-bk-izgara .sp-bk > i.sp-kar {
+  display: block;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  background-image: var(--sp-kar-resim);
+  background-repeat: repeat-x;
+  background-position: var(--kar-x, 0) 0, calc(var(--kar-x, 0px) * -1.7) 0;
+  background-size: calc(240px * var(--kar-o, 1) * var(--kar-g, 1)) 100%, calc(410px * var(--kar-o, 1) * var(--kar-g, 1)) 100%;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 2px rgb(4 10 40 / 0.35));
+  transition: none;
 }
 
 /* Alt not: bilgi kutusu */
