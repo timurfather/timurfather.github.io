@@ -1030,6 +1030,9 @@
     '.lobby-page :has(> a.ui-link[aria-label] > p.ui-typography + .ui-image-loader-wrapper) > a.ui-link',
     // CMS bloğu (sayfa içi): promosyon kartları (/promotions)
     '.sp-promo .sp-bk',
+    // CMS bloğu (sayfa içi): VIP üst alanı ve statü kartları (/statuses)
+    '.sp-vip .sp-vip-ust',
+    '.sp-vip .sp-statu > li',
     // CMS bloğu (shadow root): hero ve kategori kartları
     '.sp-hero',
     '.sp-kart',
