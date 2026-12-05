@@ -619,8 +619,25 @@
     'deniz', 'emre', 'mert', 'burak', 'kaan', 'can', 'efe', 'ozan', 'serkan', 'baris',
     'ayse', 'elif', 'zeynep', 'selin', 'ece', 'merve', 'shadow', 'lucky', 'ace', 'maverick',
     'viper', 'blaze', 'ghost', 'joker', 'king', 'tiger', 'falcon', 'storm', 'neo', 'zed',
+    'ahmet', 'mehmet', 'mustafa', 'ali', 'huseyin', 'hasan', 'ibrahim', 'yusuf', 'omer', 'murat',
+    'onur', 'tolga', 'umut', 'volkan', 'yigit', 'arda', 'berk', 'cem', 'cenk', 'doruk',
+    'eren', 'furkan', 'gokhan', 'hakan', 'ilker', 'kerem', 'levent', 'oguz', 'polat', 'riza',
+    'sinan', 'taner', 'ufuk', 'yasin', 'alper', 'batu', 'cagri', 'emir', 'ferhat', 'koray',
+    'ozgur', 'sarp', 'tuna', 'utku', 'yavuz', 'erkan', 'fatih', 'gurkan', 'halil', 'ismail',
+    'buse', 'damla', 'derya', 'esra', 'gizem', 'irem', 'pinar', 'sevgi', 'tugba', 'yagmur',
+    'aylin', 'beril', 'cansu', 'dilara', 'ebru', 'nazli', 'seda', 'sila', 'hande', 'melis',
+    'reis', 'kral', 'pasa', 'sultan', 'bey', 'aga', 'efsane', 'dayi', 'kanka', 'usta',
+    'bozkurt', 'yildirim', 'simsek', 'kasirga', 'firtina', 'kaplan', 'pars', 'sahin', 'atmaca', 'baykus',
+    'phantom', 'raven', 'wolf', 'dragon', 'reaper', 'sniper', 'hunter', 'ninja', 'samurai', 'titan',
+    'rocket', 'turbo', 'nitro', 'diamond', 'golden', 'royal', 'boss', 'chief', 'legend', 'hero',
+    'alpha', 'omega', 'delta', 'sigma', 'zeus', 'thor', 'odin', 'ares', 'apollo', 'hermes',
+    'cobra', 'panther', 'jaguar', 'lynx', 'hawk', 'eagle', 'bison', 'rhino', 'mamba', 'scorpion',
+    'pharaoh', 'sphinx', 'osiris', 'ra', 'seth', 'nefer', 'cleo', 'kemet', 'nile', 'pyramid',
+    'xtreme', 'quick', 'jackpot', 'spinner', 'wildcard', 'highroller', 'allin', 'bigwin', 'cashout', 'betking',
   ];
-  const DEMO_EK = ['', '', '', '34', '06', '35', '07', '_tr', 'x', '01', '99', '1903', '61', '_'];
+  const DEMO_EK = ['', '', '', '', '34', '06', '35', '07', '16', '01', '41', '42', '55', '61', '_tr', 'x', 'tr', '99', '88', '77', '1903', '1905', '1907', '_', '.', '07x', '_34', '23', '2024', '00'];
+  /** İki parçalı ad da olsun (ör. darkwolf, kralreis): ~%18 */
+  const DEMO_ON = ['dark', 'big', 'mr', 'the', 'kara', 'deli', 'genc', 'super', 'mega', 'red', 'black', 'gold', 'ice', 'king', 'lord', 'el', 'baba', 'koca'];
   const sec = (a) => a[Math.floor(Math.random() * a.length)];
   /** Ağırlıklı seçim: [[değer, ağırlık], …] */
   const agirlikli = (liste) => {
@@ -630,7 +647,20 @@
   };
   const aralik = (a, b) => a + Math.random() * (b - a);
 
-  const demoKullanici = () => `@${sec(DEMO_AD)}${sec(DEMO_EK)}#${100000 + Math.floor(Math.random() * 900000)}`;
+  const demoKullanici = () =>
+    `@${Math.random() < 0.18 ? sec(DEMO_ON) : ''}${sec(DEMO_AD)}${sec(DEMO_EK)}#${100000 + Math.floor(Math.random() * 900000)}`;
+
+  /**
+   * Rütbe rozetleri (/statuses sayfasındaki CMS görselleri), en düşük Silver.
+   * Ağırlık: alt rütbeler daha sık, üst rütbeler nadir.
+   */
+  const DEMO_RUTBE = [
+    ['6aad1c8173ce645c48ad0f81', 30], // Silver / Silver Elite
+    ['6aad1c9c441752e8d9e2c016', 27], // Gold / Gold Elite
+    ['6aad1cb84d3597dc2b8cfc89', 23], // Nova … Gold Nova Elite Master
+    ['6aad1d7269cc691c2b092275', 12], // Master Guardian (Elite)
+    ['6aad1dd37bd2b61426171710', 8], // Legendary Eagle … Global Elite
+  ];
 
   /** Para birimleri ve ağırlıkları: çoğunluk TRY. İkonlar sitenin /static/icons/currencies/{kod}.svg dosyaları. */
   const DEMO_PARA = [
@@ -647,21 +677,33 @@
   const KADEME_AGIRLIK = [24, 30, 22, 12, 5, 7];
   const BUYUK = KADEME_AGIRLIK.length - 1;
   const FIAT_TUTAR = [
-    [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8],
-    [1, 1.2, 1.5, 2, 2.4, 2.5, 3, 4],
-    [5, 6, 7.5, 8, 10, 12, 15],
-    [20, 25, 30, 40, 50, 60, 75],
-    [100, 120, 150],
-    [200, 200, 250, 300, 500, 500, 750, 1000],
+    [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8],
+    [1, 1.2, 1.25, 1.5, 1.8, 2, 2.4, 2.5, 3, 3.5, 4],
+    [5, 6, 7, 7.5, 8, 9, 10, 12, 12.5, 15],
+    [20, 22, 25, 30, 35, 40, 45, 50, 60, 75, 80],
+    [100, 110, 120, 125, 150, 175],
+    [200, 200, 250, 300, 400, 500, 500, 600, 750, 1000],
   ];
   const TRY_TUTAR = [
-    [2.5, 3, 4, 5, 6, 8],
-    [10, 15, 20, 25, 30, 40, 50],
-    [75, 100, 150, 200, 250, 300],
-    [500, 750, 1000, 1500, 2000, 2500],
-    [4000, 5000, 6000, 7500],
-    [10000, 10000, 15000, 20000, 25000, 50000],
+    [2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9],
+    [10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 50, 60],
+    [75, 80, 100, 120, 125, 150, 175, 200, 250, 300, 350, 400],
+    [500, 600, 750, 800, 1000, 1200, 1250, 1500, 2000, 2500, 3000],
+    [3500, 4000, 4500, 5000, 6000, 7000, 7500, 8000],
+    [10000, 10000, 12500, 15000, 20000, 25000, 30000, 40000, 50000],
   ];
+  /**
+   * Listeden seçilen tutar ~%40 olasılıkla kademe aralığında rastgele bir değere
+   * kayar (ör. 37.50, 1340.00, 2.85): herkes yuvarlak oynamaz.
+   */
+  const ADIM = (v) => (v < 1 ? 0.01 : v < 10 ? 0.05 : v < 100 ? 0.5 : v < 1000 ? 5 : v < 10000 ? 50 : 250);
+  const cesitliTutar = (liste) => {
+    const v = sec(liste);
+    if (Math.random() >= 0.4) return v;
+    const r = aralik(liste[0], liste[liste.length - 1]);
+    const adim = ADIM(r);
+    return +(Math.round(r / adim) * adim).toFixed(2);
+  };
   /** Kripto: 1 EUR'luk karşılık ve gösterilen ondalık; tutar fiat kademesinden çevrilir (yuvarlak durmaz, gerçekçi). */
   const KRIPTO = { BTC: [0.0000111, 8], ETH: [0.00033, 6], LTC: [0.0125, 4], TRX: [4, 2] };
   const BUYUK_ARA = 6; // iki büyük bahis arasında en az bu kadar satır
@@ -675,31 +717,31 @@
     buyuktenBeri = kademe === BUYUK ? 0 : buyuktenBeri + 1;
 
     const buyuk = kademe === BUYUK;
-    if (para === 'TRY') return { tutar: sec(TRY_TUTAR[kademe]), para, ondalik: 2, buyuk };
+    if (para === 'TRY') return { tutar: cesitliTutar(TRY_TUTAR[kademe]), para, ondalik: 2, buyuk };
     if (KRIPTO[para]) {
       const [oran, ondalik] = KRIPTO[para];
-      const tutar = +(sec(FIAT_TUTAR[kademe]) * oran * aralik(0.9, 1.1)).toFixed(ondalik);
+      const tutar = +(cesitliTutar(FIAT_TUTAR[kademe]) * oran * aralik(0.9, 1.1)).toFixed(ondalik);
       return { tutar, para, ondalik, buyuk };
     }
-    return { tutar: sec(FIAT_TUTAR[kademe]), para, ondalik: 2, buyuk };
+    return { tutar: cesitliTutar(FIAT_TUTAR[kademe]), para, ondalik: 2, buyuk };
   };
 
   /**
-   * Çarpan: ~2/3 kazanç. Büyük bahislerde çarpan ılımlı tutulur (en fazla ~x15),
+   * Çarpan: ~%60 kazanç. Büyük bahislerde çarpan ılımlı tutulur (en fazla ~x15),
    * böylece kazanç tutarları dengeli kalır.
    */
   const demoCarpan = (buyuk) =>
     +agirlikli(
       buyuk
         ? [
-            [() => 0, 30],
+            [() => 0, 35],
             [() => aralik(0.3, 0.95), 14],
             [() => aralik(1.05, 2.5), 38],
             [() => aralik(2.5, 6), 15],
             [() => aralik(6, 15), 3],
           ]
         : [
-            [() => 0, 34],
+            [() => 0, 40],
             [() => aralik(0.2, 0.95), 14],
             [() => aralik(1.05, 2.5), 29],
             [() => aralik(2.5, 8), 14],
@@ -736,7 +778,17 @@
     if (oyun) oyun.textContent = o.ad;
     if (o.href) k.dataset.spHref = o.href;
     if (o.src) k.dataset.spDemoGorsel = o.src;
-    if (oyuncu) oyuncu.textContent = demoKullanici();
+    if (oyuncu) {
+      oyuncu.textContent = demoKullanici();
+      // Oyuncunun yanındaki rütbe rozeti: şablondan kopyalanan yerine rastgele rütbe
+      const rozet = oyuncu.parentElement?.querySelector('picture img');
+      if (rozet) {
+        const id = agirlikli(DEMO_RUTBE);
+        rozet.src = `/media/n_thumbs/64x64/${id}`;
+        rozet.alt = oyuncu.textContent;
+        rozet.parentElement.querySelector('source')?.setAttribute('srcset', `/media/n_thumbs/64x64/quality/51/format/avif/${id}`);
+      }
+    }
 
     const bet = demoBahis();
     const kat = demoCarpan(bet.buyuk);
@@ -787,7 +839,7 @@
         const demolar = kap.querySelectorAll(':scope > [data-sp-demo]');
         for (let i = DEMO_LIMIT; i < demolar.length; i++) demolar[i].remove();
       }
-      setTimeout(tik, sablon ? 1400 + Math.random() * 2400 : 500);
+      setTimeout(tik, sablon ? 450 + Math.random() * 850 : 500);
     };
     tik();
   };
